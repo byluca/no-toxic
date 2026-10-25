@@ -1,0 +1,11 @@
+stages:
+  preprocess:
+    cmd: uv run no_toxic\dataset_cleaning.py
+    deps:
+    - data\raw\test.csv
+    - data\raw\test_labels.csv
+    - data\raw\train.csv
+    outs:
+    - data\interim\test.csv
+    - data\interim\train.csv
+    - data\interim\val.csv
