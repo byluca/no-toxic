@@ -72,3 +72,39 @@ stages:
       hash: md5
       md5: 8018ff5261ff5f97658041309477dd44
       size: 13157958
+  train:
+    cmd: uv run no_toxic\modeling\train.py
+    deps:
+    - path: data\processed\X_test.npz
+      hash: md5
+      md5: 51571220f18f2ad033ab08c594c945ce
+      size: 354330341
+    - path: data\processed\X_train.npz
+      hash: md5
+      md5: 41c4cf0a70f90e505a2d5ccc0e19e6bc
+      size: 824313021
+    - path: data\processed\X_val.npz
+      hash: md5
+      md5: d8fa799ecd59e0944fde8bdebbbf9068
+      size: 142549576
+    - path: data\processed\y_test.npy
+      hash: md5
+      md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
+      size: 3071072
+    - path: data\processed\y_train.npy
+      hash: md5
+      md5: cd5cc00ad324948baa58d265a6571ab1
+      size: 6510608
+    - path: data\processed\y_val.npy
+      hash: md5
+      md5: 7aa5c9b9174f82dceec848f9c98f2e93
+      size: 1149056
+    outs:
+    - path: models\model.pkl
+      hash: md5
+      md5: 42b43a3004ee01d1675d2eb6c2e8f996
+      size: 16735057
+    - path: models\thresholds.json
+      hash: md5
+      md5: 31cb475fc7de63c7463903274dc1ee3a
+      size: 219

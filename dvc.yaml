@@ -35,3 +35,14 @@ stages:
     outs:
     - models\model.pkl
     - models\thresholds.json
+  test:
+    cmd: uv run no_toxic\modeling\evaluate.py
+    deps:
+    - data\processed\X_test.npz
+    - data\processed\y_test.npy
+    - models\featurizer.pkl
+    - models\model.pkl
+    - models\thresholds.json
+    outs:
+    - reports\fairness_slices.csv
+    - reports\per_category_metrics.csv
