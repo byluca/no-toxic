@@ -108,3 +108,35 @@ stages:
       hash: md5
       md5: 31cb475fc7de63c7463903274dc1ee3a
       size: 219
+  test:
+    cmd: uv run no_toxic\modeling\evaluate.py
+    deps:
+    - path: data\processed\X_test.npz
+      hash: md5
+      md5: 51571220f18f2ad033ab08c594c945ce
+      size: 354330341
+    - path: data\processed\y_test.npy
+      hash: md5
+      md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
+      size: 3071072
+    - path: models\featurizer.pkl
+      hash: md5
+      md5: 8018ff5261ff5f97658041309477dd44
+      size: 13157958
+    - path: models\model.pkl
+      hash: md5
+      md5: 42b43a3004ee01d1675d2eb6c2e8f996
+      size: 16735057
+    - path: models\thresholds.json
+      hash: md5
+      md5: 31cb475fc7de63c7463903274dc1ee3a
+      size: 219
+    outs:
+    - path: reports\fairness_slices.csv
+      hash: md5
+      md5: 1a913222c01519674c966a4cd70f4cac
+      size: 584
+    - path: reports\per_category_metrics.csv
+      hash: md5
+      md5: 65485d6db85c9bbf5af7603c5d77e005
+      size: 511
