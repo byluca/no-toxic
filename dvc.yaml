@@ -23,3 +23,15 @@ stages:
     - data\processed\y_train.npy
     - data\processed\y_val.npy
     - models\featurizer.pkl
+  train:
+    cmd: uv run no_toxic\modeling\train.py
+    deps:
+    - data\processed\X_test.npz
+    - data\processed\X_train.npz
+    - data\processed\X_val.npz
+    - data\processed\y_test.npy
+    - data\processed\y_train.npy
+    - data\processed\y_val.npy
+    outs:
+    - models\model.pkl
+    - models\thresholds.json
