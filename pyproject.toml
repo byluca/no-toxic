@@ -16,11 +16,15 @@ classifiers = [
     
 ]
 dependencies = [
+    "dvc[s3]>=3.67.1",
     "mkdocs",
+    "numpy>=2.2.6",
+    "pandas>=2.3.3",
     "pip",
     "pytest",
     "python-dotenv",
     "ruff",
+    "scikit-learn>=1.7.2",
 ]
 requires-python = "~=3.10.0"
 

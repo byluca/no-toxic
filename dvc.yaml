@@ -1,0 +1,48 @@
+stages:
+  preprocess:
+    cmd: uv run no_toxic\dataset_cleaning.py
+    deps:
+    - data\raw\test.csv
+    - data\raw\test_labels.csv
+    - data\raw\train.csv
+    outs:
+    - data\interim\test.csv
+    - data\interim\train.csv
+    - data\interim\val.csv
+  featurize:
+    cmd: uv run no_toxic\featurization.py
+    deps:
+    - data\interim\test.csv
+    - data\interim\train.csv
+    - data\interim\val.csv
+    outs:
+    - data\processed\X_test.npz
+    - data\processed\X_train.npz
+    - data\processed\X_val.npz
+    - data\processed\y_test.npy
+    - data\processed\y_train.npy
+    - data\processed\y_val.npy
+    - models\featurizer.pkl
+  train:
+    cmd: uv run no_toxic\modeling\train.py
+    deps:
+    - data\processed\X_test.npz
+    - data\processed\X_train.npz
+    - data\processed\X_val.npz
+    - data\processed\y_test.npy
+    - data\processed\y_train.npy
+    - data\processed\y_val.npy
+    outs:
+    - models\model.pkl
+    - models\thresholds.json
+  test:
+    cmd: uv run no_toxic\modeling\evaluate.py
+    deps:
+    - data\processed\X_test.npz
+    - data\processed\y_test.npy
+    - models\featurizer.pkl
+    - models\model.pkl
+    - models\thresholds.json
+    outs:
+    - reports\fairness_slices.csv
+    - reports\per_category_metrics.csv
