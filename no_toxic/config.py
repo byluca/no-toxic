@@ -20,3 +20,9 @@ labels = ['toxic', 'severe_toxic', 'obscene', 'threat', 'insult', 'identity_hate
 
 # Recall is the priority: catch at least 90% of the truly toxic comments in each category
 target_recall = 0.90
+
+mlflow_tracking_uri = 'https://dagshub.com/se4ai2627-uniba/no-toxic.mlflow'
+mlflow_experiment_name = 'no-toxic-tfidf-logreg'
+mlflow_experiment_id_file = '.mlflow_experiment_id'
+# Id of the run created by train.py; evaluate.py reopens it so that train and evaluate share one run
+mlflow_run_id_file = '.mlflow_run_id'
