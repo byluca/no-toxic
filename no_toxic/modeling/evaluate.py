@@ -5,12 +5,16 @@ import re
 import sys
 import time
 
+import dagshub
+import mlflow
 import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 from no_toxic import config
 from no_toxic.featurization import clean_text, load_features, load_interim
+
+dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
 
 # Placeholder term lists, to be refined with the team (identity terms and regional slang)
 SLICES = {
@@ -99,37 +103,57 @@ def measure_latency(texts, featurizer, model, thresholds, warmup=5):
 if __name__ == '__main__':
     os.makedirs(config.reports_dir, exist_ok=True)
 
-    featurizer, model, thresholds = load_inference_artifacts()
-    X_test, y_test = load_features('test')
+    # --- MLflow setup: reopen the run created by train.py (same experiment, same run)
+    if not os.path.exists(config.mlflow_run_id_file):
+        sys.stderr.write('{} not found: run train.py first\n'.format(config.mlflow_run_id_file))
+        sys.exit(1)
+    with open(config.mlflow_run_id_file) as fd:
+        run_id = fd.read().strip()
 
-    # --- Per-category and comment-level metrics
-    p_test = model.predict_proba(X_test)
-    y_pred = apply_thresholds(p_test, thresholds)
+    with mlflow.start_run(run_id=run_id):
+        featurizer, model, thresholds = load_inference_artifacts()
+        X_test, y_test = load_features('test')
 
-    report = per_category_report(y_test, y_pred)
-    sys.stderr.write('Per-category metrics:\n{}\n'.format(report.round(3).to_string()))
+        # --- Per-category and comment-level metrics
+        p_test = model.predict_proba(X_test)
+        y_pred = apply_thresholds(p_test, thresholds)
 
-    true_any, pred_any = y_test.any(axis=1), y_pred.any(axis=1)
-    summary = {
-        'recall_any': float(pred_any[true_any].mean()),
-        'hold_rate': float(pred_any.mean()),
-        'fpr_any': float(pred_any[~true_any].mean()),
-        'fnr_any': float((~pred_any[true_any]).mean()),
-    }
-    sys.stderr.write('Comment level (at least one category): {}\n'.format(
-        {k: round(v, 4) for k, v in summary.items()}))
+        report = per_category_report(y_test, y_pred)
+        sys.stderr.write('Per-category metrics:\n{}\n'.format(report.round(3).to_string()))
 
-    # --- Fairness: FPR / FNR per slice
-    test_proc = load_interim('test')
-    fair = fairness_report(test_proc, true_any, pred_any)
-    sys.stderr.write('Fairness slices:\n{}\n'.format(fair.round(3).to_string()))
+        true_any, pred_any = y_test.any(axis=1), y_pred.any(axis=1)
+        summary = {
+            'recall_any': float(pred_any[true_any].mean()),
+            'hold_rate': float(pred_any.mean()),
+            'fpr_any': float(pred_any[~true_any].mean()),
+            'fnr_any': float((~pred_any[true_any]).mean()),
+        }
+        sys.stderr.write('Comment level (at least one category): {}\n'.format(
+            {k: round(v, 4) for k, v in summary.items()}))
 
-    # --- Latency
-    sample_texts = test_proc['comment_text'].sample(
-        min(300, len(test_proc)), random_state=config.seed).tolist()
-    latency = measure_latency(sample_texts, featurizer, model, thresholds)
-    sys.stderr.write('Latency: {}\n'.format({k: round(v, 2) for k, v in latency.items()}))
+        # --- Fairness: FPR / FNR per slice
+        test_proc = load_interim('test')
+        fair = fairness_report(test_proc, true_any, pred_any)
+        sys.stderr.write('Fairness slices:\n{}\n'.format(fair.round(3).to_string()))
 
-    # --- Save reports
-    report.to_csv(config.report_categories)
-    fair.to_csv(config.report_fairness)
+        # --- Latency
+        sample_texts = test_proc['comment_text'].sample(
+            min(300, len(test_proc)), random_state=config.seed).tolist()
+        latency = measure_latency(sample_texts, featurizer, model, thresholds)
+        sys.stderr.write('Latency: {}\n'.format({k: round(v, 2) for k, v in latency.items()}))
+
+        # --- Save reports
+        report.to_csv(config.report_categories)
+        fair.to_csv(config.report_fairness)
+
+        # --- Metrics
+        metrics = {'test_' + k: v for k, v in summary.items() if k != 'fnr_any'}
+        for label, row in report.iterrows():
+            for col in ('precision', 'recall', 'f2', 'FN'):
+                metrics['test_{}_{}'.format(label, col)] = float(row[col])
+        for slice_name, row in fair.iterrows():
+            for col in ('FPR', 'FNR'):
+                metrics['fairness_{}_{}'.format(slice_name, col)] = float(row[col])
+        metrics['latency_p95_ms'] = latency['p95_ms']
+        # NaN values (e.g. empty slices) are not logged
+        mlflow.log_metrics({k: v for k, v in metrics.items() if not np.isnan(v)})

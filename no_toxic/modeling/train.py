@@ -4,6 +4,8 @@ import pickle
 import sys
 import time
 
+import dagshub
+import mlflow
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_curve
@@ -13,16 +15,19 @@ from no_toxic import config
 from no_toxic.featurization import load_features
 from no_toxic.modeling.evaluate import apply_thresholds
 
+dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
+
+MODEL_PARAMS = {
+    'C': 4.0,
+    'class_weight': 'balanced',
+    'solver': 'liblinear',
+    'max_iter': 200,
+}
 
 def build_model():
     """One-vs-rest logistic regression: one independent binary classifier per category."""
     return OneVsRestClassifier(
-        LogisticRegression(
-            C=4.0,
-            class_weight='balanced',
-            solver='liblinear',
-            max_iter=200,
-        ),
+        LogisticRegression(**MODEL_PARAMS),
         n_jobs=-1,
     )
 
@@ -48,19 +53,42 @@ def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
 if __name__ == '__main__':
     os.makedirs(config.models_dir, exist_ok=True)
 
+    # --- MLflow setup: the experiment id is saved in a git-ignored file,
+    #     so that the following scripts (evaluate.py) log into the same experiment
+    experiment = mlflow.set_experiment(config.mlflow_experiment_name)
+    with open(config.mlflow_experiment_id_file, 'w') as fd:
+        fd.write(experiment.experiment_id)
+
     X_train, y_train = load_features('train')
     X_val, y_val = load_features('val')
     sys.stderr.write('X train matrix size {}\n'.format(X_train.shape))
     sys.stderr.write('Y train matrix size {}\n'.format(y_train.shape))
 
+    run = mlflow.start_run(run_name="trial_demo")
+    # The run id is saved in a git-ignored file so that evaluate.py continues the same run
+    with open(config.mlflow_run_id_file, 'w') as fd:
+        fd.write(run.info.run_id)
+
+    # --- Parameters
+    mlflow.log_params({
+        'algorithm_type': 'OneVsRest(LogisticRegression)',
+        **MODEL_PARAMS,
+        'target_recall': config.target_recall,
+        'seed': config.seed,
+    })
+
     # --- Training
     model = build_model()
     t0 = time.time()
     model.fit(X_train, y_train)
-    sys.stderr.write('Training completed in {:.1f}s\n'.format(time.time() - t0))
+    train_time = time.time() - t0
+    sys.stderr.write('Training completed in {:.1f}s\n'.format(train_time))
 
     with open(config.model, 'wb') as fd:
         pickle.dump(model, fd, pickle.HIGHEST_PROTOCOL)
+
+    # --- Model
+    mlflow.sklearn.log_model(model, name='model_demo')
 
     # --- Threshold selection on the validation set
     p_val = model.predict_proba(X_val)
@@ -74,3 +102,13 @@ if __name__ == '__main__':
     sys.stderr.write('Thresholds chosen on validation:\n{}\n'.format(json.dumps(thresholds, indent=2)))
     sys.stderr.write("Validation -> held comments: {:.1%} | 'at least one category' recall: {:.1%}\n".format(
         hold_rate, recall_any))
+
+    # --- Metrics
+    mlflow.log_metrics({
+        'train_time_s': train_time,
+        'val_hold_rate': float(hold_rate),
+        'val_recall_any': float(recall_any),
+    })
+
+    # The run stays open for evaluate.py only if it is resumed: end it here
+    mlflow.end_run()
