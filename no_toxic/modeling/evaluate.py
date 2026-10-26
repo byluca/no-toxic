@@ -53,10 +53,10 @@ def per_category_report(y_true, y_pred):
     rows = []
     for j, label in enumerate(config.labels):
         tn, fp, fn, tp = confusion_matrix(y_true[:, j], y_pred[:, j], labels=[0, 1]).ravel()
-        p, r, f1, _ = precision_recall_fscore_support(
-            y_true[:, j], y_pred[:, j], average='binary', zero_division=0)
+        p, r, f2, _ = precision_recall_fscore_support(
+            y_true[:, j], y_pred[:, j], average='binary', beta=2.0, zero_division=0)
         rows.append({'label': label, 'support': int(tp + fn), 'precision': p, 'recall': r,
-                     'f1': f1, 'FP': int(fp), 'FN': int(fn)})
+                     'f2': f2, 'FP': int(fp), 'FN': int(fn)})
     return pd.DataFrame(rows).set_index('label')
 
 
