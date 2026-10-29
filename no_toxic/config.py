@@ -21,6 +21,15 @@ labels = ['toxic', 'severe_toxic', 'obscene', 'threat', 'insult', 'identity_hate
 # Recall is the priority: catch at least 90% of the truly toxic comments in each category
 target_recall = 0.90
 
+# Hyperparameters of the logistic regression
+C = 4.0
+class_weight = 'balanced'
+solver = 'liblinear'
+max_iter = 200
+
+run_name = 'trial_demo'
+model_name = 'tfidf-logreg'
+
 mlflow_experiment_name = 'no-toxic-tfidf-logreg'
 mlflow_experiment_id_file = '.mlflow_experiment_id'
 # Id of the run created by train.py; evaluate.py reopens it so that train and evaluate share one run

@@ -86,7 +86,6 @@ def fairness_report(test_df, true_any, pred_any):
 
 
 def measure_latency(texts, featurizer, model, thresholds, warmup=5):
-    # The first calls include one-off initialization costs, so they are excluded
     for t in texts[:warmup]:
         moderate_comment(t, featurizer, model, thresholds)
     times = []
@@ -103,7 +102,6 @@ def measure_latency(texts, featurizer, model, thresholds, warmup=5):
 if __name__ == '__main__':
     os.makedirs(config.reports_dir, exist_ok=True)
 
-    # --- MLflow setup: reopen the run created by train.py (same experiment, same run)
     if not os.path.exists(config.mlflow_run_id_file):
         sys.stderr.write('{} not found: run train.py first\n'.format(config.mlflow_run_id_file))
         sys.exit(1)
@@ -136,24 +134,17 @@ if __name__ == '__main__':
         fair = fairness_report(test_proc, true_any, pred_any)
         sys.stderr.write('Fairness slices:\n{}\n'.format(fair.round(3).to_string()))
 
-        # --- Latency
         sample_texts = test_proc['comment_text'].sample(
             min(300, len(test_proc)), random_state=config.seed).tolist()
         latency = measure_latency(sample_texts, featurizer, model, thresholds)
         sys.stderr.write('Latency: {}\n'.format({k: round(v, 2) for k, v in latency.items()}))
 
-        # --- Save reports
         report.to_csv(config.report_categories)
         fair.to_csv(config.report_fairness)
 
-        # --- Metrics
         metrics = {'test_' + k: v for k, v in summary.items() if k != 'fnr_any'}
         for label, row in report.iterrows():
-            for col in ('precision', 'recall', 'f2', 'FN'):
-                metrics['test_{}_{}'.format(label, col)] = float(row[col])
-        for slice_name, row in fair.iterrows():
-            for col in ('FPR', 'FNR'):
-                metrics['fairness_{}_{}'.format(slice_name, col)] = float(row[col])
+            metrics['test_{}_f2'.format(label)] = float(row['f2'])
         metrics['latency_p95_ms'] = latency['p95_ms']
         # NaN values (e.g. empty slices) are not logged
         mlflow.log_metrics({k: v for k, v in metrics.items() if not np.isnan(v)})
