@@ -1,0 +1,47 @@
+site_name: "[A8] Comment Toxicity Detection"
+site_description: "Automated pre-moderation service for online communities"
+site_author: "Team No-Toxic"
+
+repo_url: https://github.com/se4ai2627-uniba/no-toxic
+repo_name: se4ai2627-uniba/no-toxic
+
+theme:
+  name: material
+  icon:
+    logo: material/shield-alert-outline
+  favicon: material/shield-alert-outline
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
