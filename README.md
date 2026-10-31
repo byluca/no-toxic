@@ -28,7 +28,7 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 
 **Artifacts and links:**
 
-- Complete Machine Learning Canvas: `docs/docs/img/ml_canvas.png`
+- Complete Machine Learning Canvas: `docs/ml_canvas.png`
 
 ---
 
@@ -63,23 +63,19 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 │   ├── processed      <- The final, canonical data sets for modeling.
 │   └── raw            <- The original, immutable data dump.
 │
-├── docs               <- A default mkdocs project; see www.mkdocs.org for details
+├── docs               <- Documentation files (MkDocs).
 │
-├── models             <- Trained and serialized models, model predictions, or model summaries
+├── models             <- Trained and serialized models, model predictions, or model summaries.
 │
-├── notebooks          <- Jupyter notebooks for exploration and prototyping (e.g., BERT & TF-IDF).
+├── notebooks          <- Jupyter notebooks for exploration and prototyping.
 │
-├── pyproject.toml     <- Project configuration file with package metadata for 
-│                         no_toxic and configuration for tools like black
+├── pyproject.toml     <- Project configuration file with package metadata and tools.
 │
 ├── references         <- Data dictionaries, manuals, and all other explanatory materials.
 │
-├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
+├── reports            <- Generated analysis reports and figures.
 │
-├── requirements.txt   <- The requirements file for reproducing the analysis environment
-│
-├── setup.cfg          <- Configuration file for flake8
+├── setup.cfg          <- Configuration file for flake8.
 │
 └── no_toxic           <- Source code for use in this project.
     │
@@ -96,6 +92,4 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
     │   ├── evaluate.py         <- Code to evaluate model performance          
     │   └── train.py            <- Code to train models
     │
-    └── tests                   <- Unit and system tests 
-
-```
+    └── tests                   <- Unit and system tests
