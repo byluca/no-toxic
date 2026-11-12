@@ -6,7 +6,7 @@ import unicodedata
 
 import numpy as np
 import pandas as pd
-import scipy.sparse as sparse
+from scipy import sparse
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import FeatureUnion
 
@@ -85,5 +85,4 @@ if __name__ == '__main__':
     with open(config.featurizer, 'wb') as fd:
         pickle.dump(featurizer, fd, pickle.HIGHEST_PROTOCOL)
 
-    sys.stderr.write('Features: {} | train {} | val {} | test {}\n'.format(
-        X_train.shape[1], X_train.shape, X_val.shape, X_test.shape))
+    sys.stderr.write(f'Features: {X_train.shape[1]} | train {X_train.shape} | val {X_val.shape} | test {X_test.shape}\n')

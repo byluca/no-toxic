@@ -1740,6 +1740,11 @@ dependencies = [
     { name = "scikit-learn" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "ruff" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "dagshub", specifier = ">=0.7.3" },
@@ -1755,6 +1760,9 @@ requires-dist = [
     { name = "ruff" },
     { name = "scikit-learn", specifier = ">=1.7.2" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "ruff", specifier = ">=0.17.3" }]
 
 [[package]]
 name = "numpy"
