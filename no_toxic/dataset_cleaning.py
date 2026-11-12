@@ -15,7 +15,7 @@ def find_data_file(name):
     pattern = os.path.join(config.raw_dir, '**', name + '.csv*')
     matches = sorted(glob.glob(pattern, recursive=True))
     if not matches:
-        sys.stderr.write('{}.csv not found under {}\n'.format(name, config.raw_dir))
+        sys.stderr.write(f'{name}.csv not found under {config.raw_dir}\n')
         sys.exit(1)
     return matches[0]
 
@@ -31,8 +31,7 @@ def load_raw_data():
     test = test.merge(test_labels, on='id', how='inner')
     n_before = len(test)
     test = test[(test[config.labels] != -1).all(axis=1)].reset_index(drop=True)
-    sys.stderr.write('Train: {} | Labeled test: {} (dropped {} with label -1)\n'.format(
-        len(train), len(test), n_before - len(test)))
+    sys.stderr.write(f'Train: {len(train)} | Labeled test: {len(test)} (dropped {n_before - len(test)} with label -1)\n')
     return train, test
 
 
@@ -53,7 +52,7 @@ def save_processed(df, name):
     out['clean_text'] = out['comment_text'].map(clean_text)
     output = os.path.join(config.interim_dir, name + '.csv')
     out.to_csv(output, index=False)
-    sys.stderr.write('{}: saved {} ({} rows)\n'.format(name, output, len(out)))
+    sys.stderr.write(f'{name}: saved {output} ({len(out)} rows)\n')
 
 
 if __name__ == '__main__':
@@ -61,10 +60,8 @@ if __name__ == '__main__':
 
     train_raw, test_raw = load_raw_data()
     train_df, val_df = split_train_val(train_raw)
-    sys.stderr.write('Split -> train: {} | val: {} | test: {}\n'.format(
-        len(train_df), len(val_df), len(test_raw)))
-    sys.stderr.write('Label prevalence (train):\n{}\n'.format(
-        train_df[config.labels].mean().round(4).to_string()))
+    sys.stderr.write(f'Split -> train: {len(train_df)} | val: {len(val_df)} | test: {len(test_raw)}\n')
+    sys.stderr.write(f'Label prevalence (train):\n{train_df[config.labels].mean().round(4).to_string()}\n')
 
     save_processed(train_df, 'train')
     save_processed(val_df, 'val')
@@ -72,4 +69,4 @@ if __name__ == '__main__':
 
     sample = train_df.loc[train_df['toxic'] == 1, 'comment_text'].iloc[0]
     sys.stderr.write('ORIGINAL: {}\n'.format(sample[:200].replace('\n', ' ')))
-    sys.stderr.write('CLEANED : {}\n'.format(clean_text(sample)[:200]))
+    sys.stderr.write(f'CLEANED : {clean_text(sample)[:200]}\n')
