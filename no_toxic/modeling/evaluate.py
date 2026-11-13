@@ -14,8 +14,6 @@ from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from no_toxic import config
 from no_toxic.featurization import clean_text, load_features, load_interim
 
-dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
-
 # Placeholder term lists, to be refined with the team (identity terms and regional slang)
 SLICES = {
     'religion': ['muslim', 'muslims', 'islam', 'jewish', 'jew', 'jews', 'christian', 'christians', 'atheist'],
@@ -25,7 +23,7 @@ SLICES = {
 }
 
 
-# ------------------------------------------------------------------ Inference
+# Inference
 def apply_thresholds(y_prob, thresholds):
     thr = np.array([thresholds[l] for l in config.labels])
     return (y_prob >= thr).astype(int)
@@ -52,7 +50,7 @@ def moderate_comment(text, featurizer, model, thresholds):
     }
 
 
-# ----------------------------------------------------------------- Evaluation
+# Evaluation
 def per_category_report(y_true, y_pred):
     rows = []
     for j, label in enumerate(config.labels):
@@ -100,6 +98,7 @@ def measure_latency(texts, featurizer, model, thresholds, warmup=5):
 
 
 if __name__ == '__main__':
+    dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
     os.makedirs(config.reports_dir, exist_ok=True)
 
     if not os.path.exists(config.mlflow_run_id_file):
@@ -112,7 +111,7 @@ if __name__ == '__main__':
         featurizer, model, thresholds = load_inference_artifacts()
         X_test, y_test = load_features('test')
 
-        # --- Per-category and comment-level metrics
+        # Per-category and comment-level metrics
         p_test = model.predict_proba(X_test)
         y_pred = apply_thresholds(p_test, thresholds)
 
@@ -128,7 +127,7 @@ if __name__ == '__main__':
         }
         sys.stderr.write(f'Comment level (at least one category): {({k: round(v, 4) for k, v in summary.items()})}\n')
 
-        # --- Fairness: FPR / FNR per slice
+        # Fairness: FPR / FNR per slice
         test_proc = load_interim('test')
         fair = fairness_report(test_proc, true_any, pred_any)
         sys.stderr.write(f'Fairness slices:\n{fair.round(3).to_string()}\n')
