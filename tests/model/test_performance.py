@@ -1,16 +1,29 @@
 import time
+
 import numpy as np
 
 from no_toxic.featurization import load_interim
 
+LONG_WIKIPEDIA_COMMENT = (
+    "I have reviewed the recent edits made to this article and I strongly believe that "
+    "several sections lack proper citations from reliable, peer-reviewed academic sources. "
+    "Specifically, the historical overview in the third paragraph relies heavily on outdated "
+    "blog posts and unverified claims that do not meet Wikipedia neutrality guidelines. "
+    "Before we revert any changes or escalate this discussion to the administrative noticeboard, "
+    "I suggest we carefully examine the primary references listed on the talk page, verify "
+    "each statement against consensus policies, and rewrite the disputed sentences together. "
+    "Please refrain from personal attacks and keep the discussion focused strictly on content "
+    "quality, verifiable facts, and constructive collaboration among editors so that the page "
+    "remains accurate and helpful for every reader."
+)
 
 SAMPLE_COMMENTS = [
     "Have a great day!",
-    "You are an idiot and nobody likes what you write here.",
-    "I completely disagree with your point of view, let's discuss it calmly.",
-    "What a disgusting piece of trash, get out of this forum right now!!!",
-    "Thank you for sharing this interesting article on software engineering.",
-] * 4  # 20 sample comments of varying lengths
+    "You are a total idiot and f*ck everything you wrote here!!!",
+    "Check https://example.com/article <p>This is unacceptable trash</p> 192.168.1.1",
+    "I completely disagree with your point of view, let's discuss it calmly and fairly.",
+    LONG_WIKIPEDIA_COMMENT,
+] * 4  # 20 realistic comments covering short, noisy, toxic, and long worst-case texts
 
 
 def test_latency_threshold(predict_fn):
@@ -25,7 +38,7 @@ def test_latency_threshold(predict_fn):
     except FileNotFoundError:
         sample_texts = SAMPLE_COMMENTS
 
-    # Warm-up
+    # Warm-up phase
     for text in sample_texts[:3]:
         predict_fn(text)
 
