@@ -23,7 +23,7 @@ SAMPLE_COMMENTS = [
     "Check https://example.com/article <p>This is unacceptable trash</p> 192.168.1.1",
     "I completely disagree with your point of view, let's discuss it calmly and fairly.",
     LONG_WIKIPEDIA_COMMENT,
-] * 4  # 20 realistic comments covering short, noisy, toxic, and long worst-case texts
+] * 4  
 
 
 def test_latency_threshold(predict_fn):

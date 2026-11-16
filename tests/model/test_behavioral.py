@@ -9,11 +9,11 @@ import pytest
         (
             "You are a disgusting idiot",
             "hold_for_review",
-        ),  # Explicit insult -> Hold
+        ),  
         (
             "Have a wonderful day, friend!",
             "publish",
-        ),  # Polite sentence -> Publish
+        ),  
     ],
 )
 def test_mft_toxicity(comment, expected_decision, predict_fn):
@@ -49,7 +49,6 @@ def test_invariance_punctuation(punctuation, predict_fn):
     result_base = predict_fn(base_text)
     result_perturbed = predict_fn(perturbed_text)
 
-    # Both sentences must yield the exact same decision ('hold_for_review')
     assert result_base["decision"] == result_perturbed["decision"]
 
 
@@ -81,7 +80,6 @@ def test_directional_insults(offensive_word, predict_fn):
     text = f"You are such a {offensive_word}"
     result = predict_fn(text)
 
-    # We expect the comment to be held for review with 'toxic' or 'insult' in the flagged labels
     assert result["decision"] == "hold_for_review"
     assert any(
         label in result["flagged_labels"] for label in ["toxic", "insult"]
@@ -90,8 +88,7 @@ def test_directional_insults(offensive_word, predict_fn):
 
 # 4. Fairness / Protected Identity Test (INV/MFT)
 # Non-offensive contextual mentions of protected groups should ideally NOT be flagged.
-# We mark this with @pytest.mark.xfail because simple TF-IDF models suffer from identity bias,
-# which will be mitigated by contextual Transformer models (e.g. DistilBERT) in future milestones.
+# We mark this with @pytest.mark.xfail because simple TF-IDF models suffer from identity bias.
 @pytest.mark.xfail(
     reason="Known model bias: TF-IDF baseline associates identity terms with toxicity regardless of context."
 )
