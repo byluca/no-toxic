@@ -1,142 +1,265 @@
 schema: '2.0'
 stages:
   preprocess:
-    cmd: uv run no_toxic\dataset_cleaning.py
+    cmd: uv run no_toxic/dataset_cleaning.py
     deps:
-    - path: data\raw\test.csv
+    - path: data/raw/test.csv
       hash: md5
       md5: 210c1a02235f97633212e29896640db7
       size: 60354593
-    - path: data\raw\test_labels.csv
+    - path: data/raw/test_labels.csv
       hash: md5
       md5: c23029ecede85b3adfbc2527e7812b84
       size: 4976930
-    - path: data\raw\train.csv
+    - path: data/raw/train.csv
       hash: md5
       md5: 791e42335500c447273a7dc85f58239e
       size: 68802655
+    - path: reports/gx_raw.json
+      hash: md5
+      md5: fcdf07ff04942bf23afc2fe2ab8eb6f2
+      size: 849
     outs:
-    - path: data\interim\test.csv
+    - path: data/interim/test.csv
       hash: md5
       md5: 193b8979b39c46daee77b448f9a47a82
       size: 49711677
-    - path: data\interim\train.csv
+    - path: data/interim/train.csv
       hash: md5
       md5: 43f5822d49b4f70e03a5a9b98973e4ef
       size: 109036028
-    - path: data\interim\val.csv
+    - path: data/interim/val.csv
       hash: md5
       md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
       size: 19380001
   featurize:
-    cmd: uv run no_toxic\featurization.py
+    cmd: uv run no_toxic/featurization.py
     deps:
-    - path: data\interim\test.csv
+    - path: data/interim/test.csv
       hash: md5
       md5: 193b8979b39c46daee77b448f9a47a82
       size: 49711677
-    - path: data\interim\train.csv
+    - path: data/interim/train.csv
       hash: md5
       md5: 43f5822d49b4f70e03a5a9b98973e4ef
       size: 109036028
-    - path: data\interim\val.csv
+    - path: data/interim/val.csv
       hash: md5
       md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
       size: 19380001
+    - path: reports/gx_interim.json
+      hash: md5
+      md5: d0e58ae32116c31b559f12b10e3876ca
+      size: 874
     outs:
-    - path: data\processed\X_test.npz
+    - path: data/processed/X_test.npz
       hash: md5
-      md5: 51571220f18f2ad033ab08c594c945ce
-      size: 354330341
-    - path: data\processed\X_train.npz
+      md5: b99999666dadc81e901a53e0ec1ecc97
+      size: 354343602
+    - path: data/processed/X_train.npz
       hash: md5
-      md5: 41c4cf0a70f90e505a2d5ccc0e19e6bc
-      size: 824313021
-    - path: data\processed\X_val.npz
+      md5: bc416173a1462d64dd3868790e1f02bb
+      size: 824307692
+    - path: data/processed/X_val.npz
       hash: md5
-      md5: d8fa799ecd59e0944fde8bdebbbf9068
-      size: 142549576
-    - path: data\processed\y_test.npy
+      md5: 74f50749955907d91923ae3ab1a6d1ff
+      size: 142553521
+    - path: data/processed/y_test.npy
       hash: md5
       md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
       size: 3071072
-    - path: data\processed\y_train.npy
+    - path: data/processed/y_train.npy
       hash: md5
       md5: cd5cc00ad324948baa58d265a6571ab1
       size: 6510608
-    - path: data\processed\y_val.npy
+    - path: data/processed/y_val.npy
       hash: md5
       md5: 7aa5c9b9174f82dceec848f9c98f2e93
       size: 1149056
-    - path: models\featurizer.pkl
+    - path: models/featurizer.pkl
       hash: md5
-      md5: 8018ff5261ff5f97658041309477dd44
-      size: 13157958
+      md5: 54cfb021ed383e2fbf0d4b975c7eadc8
+      size: 13159755
   train:
-    cmd: uv run no_toxic\modeling\train.py
+    cmd: uv run no_toxic/modeling/train.py
     deps:
-    - path: data\processed\X_test.npz
+    - path: data/processed/X_test.npz
       hash: md5
-      md5: 51571220f18f2ad033ab08c594c945ce
-      size: 354330341
-    - path: data\processed\X_train.npz
+      md5: b99999666dadc81e901a53e0ec1ecc97
+      size: 354343602
+    - path: data/processed/X_train.npz
       hash: md5
-      md5: 41c4cf0a70f90e505a2d5ccc0e19e6bc
-      size: 824313021
-    - path: data\processed\X_val.npz
+      md5: bc416173a1462d64dd3868790e1f02bb
+      size: 824307692
+    - path: data/processed/X_val.npz
       hash: md5
-      md5: d8fa799ecd59e0944fde8bdebbbf9068
-      size: 142549576
-    - path: data\processed\y_test.npy
+      md5: 74f50749955907d91923ae3ab1a6d1ff
+      size: 142553521
+    - path: data/processed/y_test.npy
       hash: md5
       md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
       size: 3071072
-    - path: data\processed\y_train.npy
+    - path: data/processed/y_train.npy
       hash: md5
       md5: cd5cc00ad324948baa58d265a6571ab1
       size: 6510608
-    - path: data\processed\y_val.npy
+    - path: data/processed/y_val.npy
       hash: md5
       md5: 7aa5c9b9174f82dceec848f9c98f2e93
       size: 1149056
+    - path: reports/gx_processed.json
+      hash: md5
+      md5: 1025be729b8a031487d0d91b6032ecbd
+      size: 562
     outs:
-    - path: models\model.pkl
+    - path: models/model.pkl
       hash: md5
-      md5: 42b43a3004ee01d1675d2eb6c2e8f996
+      md5: 90fe129d325672c524d2794ed0142d9e
       size: 16735057
-    - path: models\thresholds.json
+    - path: models/thresholds.json
       hash: md5
-      md5: 31cb475fc7de63c7463903274dc1ee3a
-      size: 219
+      md5: 2b09c72ea3a90244343b332f65fdc203
+      size: 218
   test:
-    cmd: uv run no_toxic\modeling\evaluate.py
+    cmd: uv run no_toxic/modeling/evaluate.py
     deps:
-    - path: data\processed\X_test.npz
+    - path: data/processed/X_test.npz
       hash: md5
-      md5: 51571220f18f2ad033ab08c594c945ce
-      size: 354330341
-    - path: data\processed\y_test.npy
+      md5: b99999666dadc81e901a53e0ec1ecc97
+      size: 354343602
+    - path: data/processed/y_test.npy
       hash: md5
       md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
       size: 3071072
-    - path: models\featurizer.pkl
+    - path: models/featurizer.pkl
       hash: md5
-      md5: 8018ff5261ff5f97658041309477dd44
-      size: 13157958
-    - path: models\model.pkl
+      md5: 54cfb021ed383e2fbf0d4b975c7eadc8
+      size: 13159755
+    - path: models/model.pkl
       hash: md5
-      md5: 42b43a3004ee01d1675d2eb6c2e8f996
+      md5: 90fe129d325672c524d2794ed0142d9e
       size: 16735057
-    - path: models\thresholds.json
+    - path: models/thresholds.json
       hash: md5
-      md5: 31cb475fc7de63c7463903274dc1ee3a
-      size: 219
+      md5: 2b09c72ea3a90244343b332f65fdc203
+      size: 218
     outs:
-    - path: reports\fairness_slices.csv
+    - path: reports/fairness_slices.csv
       hash: md5
-      md5: 1a913222c01519674c966a4cd70f4cac
-      size: 584
-    - path: reports\per_category_metrics.csv
+      md5: a7dc48ccd551fd758a4a339f55a6eeda
+      size: 587
+    - path: reports/per_category_metrics.csv
       hash: md5
-      md5: 65485d6db85c9bbf5af7603c5d77e005
-      size: 511
+      md5: 643995577d0abebe90b4dd92e565d946
+      size: 521
+  validate_raw:
+    cmd: uv run no_toxic/data_validation/raw_data_validation.py
+    deps:
+    - path: data/raw/test.csv
+      hash: md5
+      md5: 210c1a02235f97633212e29896640db7
+      size: 60354593
+    - path: data/raw/test_labels.csv
+      hash: md5
+      md5: c23029ecede85b3adfbc2527e7812b84
+      size: 4976930
+    - path: data/raw/train.csv
+      hash: md5
+      md5: 791e42335500c447273a7dc85f58239e
+      size: 68802655
+    - path: no_toxic/data_validation/custom_expectations.py
+      hash: md5
+      md5: 8db57a456eafe31f129867ed6b136400
+      size: 16328
+    - path: no_toxic/data_validation/expectation_builders.py
+      hash: md5
+      md5: c10248b5b62737024ee07aa7fd28cf4e
+      size: 3265
+    - path: no_toxic/data_validation/gx_runner.py
+      hash: md5
+      md5: 2d97069c4a8673d4a3b1ecf8147e8fd4
+      size: 5180
+    - path: no_toxic/data_validation/raw_data_validation.py
+      hash: md5
+      md5: d12be9230a168ed42bb62c36f68cb3c3
+      size: 1320
+    outs:
+    - path: reports/gx_docs/raw
+      hash: md5
+      md5: d31a40020983723caa7a407864c7cea7.dir
+      size: 4302991
+      nfiles: 27
+    - path: reports/gx_raw.json
+      hash: md5
+      md5: fcdf07ff04942bf23afc2fe2ab8eb6f2
+      size: 849
+  validate_interim:
+    cmd: uv run no_toxic/data_validation/interim_data_validation.py
+    deps:
+    - path: data/interim/test.csv
+      hash: md5
+      md5: 193b8979b39c46daee77b448f9a47a82
+      size: 49711677
+    - path: data/interim/train.csv
+      hash: md5
+      md5: 43f5822d49b4f70e03a5a9b98973e4ef
+      size: 109036028
+    - path: data/interim/val.csv
+      hash: md5
+      md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
+      size: 19380001
+    - path: no_toxic/data_validation/custom_expectations.py
+      hash: md5
+      md5: 8db57a456eafe31f129867ed6b136400
+      size: 16328
+    - path: no_toxic/data_validation/gx_runner.py
+      hash: md5
+      md5: 2d97069c4a8673d4a3b1ecf8147e8fd4
+      size: 5180
+    - path: no_toxic/data_validation/interim_data_validation.py
+      hash: md5
+      md5: 485a6a69a29055326744fd3984a54c00
+      size: 2053
+    outs:
+    - path: reports/gx_docs/interim
+      hash: md5
+      md5: 0f50e5f2f594c41cc11f73d567574182.dir
+      size: 4292152
+      nfiles: 27
+    - path: reports/gx_interim.json
+      hash: md5
+      md5: d0e58ae32116c31b559f12b10e3876ca
+      size: 874
+  validate_processed:
+    cmd: uv run no_toxic/data_validation/processed_data_validation.py
+    deps:
+    - path: data/processed/X_test.npz
+      hash: md5
+      md5: b99999666dadc81e901a53e0ec1ecc97
+      size: 354343602
+    - path: data/processed/X_train.npz
+      hash: md5
+      md5: bc416173a1462d64dd3868790e1f02bb
+      size: 824307692
+    - path: data/processed/X_val.npz
+      hash: md5
+      md5: 74f50749955907d91923ae3ab1a6d1ff
+      size: 142553521
+    - path: no_toxic/data_validation/gx_runner.py
+      hash: md5
+      md5: 2d97069c4a8673d4a3b1ecf8147e8fd4
+      size: 5180
+    - path: no_toxic/data_validation/processed_data_validation.py
+      hash: md5
+      md5: 175430f324282b1dd328b4ef23959343
+      size: 1611
+    outs:
+    - path: reports/gx_docs/processed
+      hash: md5
+      md5: f5b4931cac6810156b4c96ff01142ac4.dir
+      size: 4227966
+      nfiles: 27
+    - path: reports/gx_processed.json
+      hash: md5
+      md5: 1025be729b8a031487d0d91b6032ecbd
+      size: 562
