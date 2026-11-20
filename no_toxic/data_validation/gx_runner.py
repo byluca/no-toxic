@@ -24,7 +24,7 @@ class StageRunner:
         self.context = gx.get_context(mode='ephemeral')
 
         stage_docs_path = (Path(docs_dir) / stage).resolve()
-        # Rimuove i Data Docs dei run precedenti per evitare accumulo di file timestampati su Git
+        # Remove previous data docs
         shutil.rmtree(stage_docs_path, ignore_errors=True)
         stage_docs_path.mkdir(parents=True, exist_ok=True)
 
