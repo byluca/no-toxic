@@ -269,12 +269,30 @@ class ExpectPropertyLabelCorrelationToBeBelow(BatchExpectation):
 
 def custom_expectations():
     return [
-        ExpectConflictingLabelRatioToBeBelow(max_value=0.01),
-        ExpectTextDuplicatesToBeBelow(max_value=0.02),
-        ExpectFrequentSubstringsToBeBelow(max_value=0.05),
-        ExpectSpecialCharactersRatioToBeBelow(max_value=0.01),
-        ExpectTextPropertyOutliersToBeBelow(max_value=0.1),
-        ExpectPropertyLabelCorrelationToBeBelow(max_value=0.3),
+        ExpectConflictingLabelRatioToBeBelow(
+            max_value=0.01,
+            description="Conflicting label ratio for identical texts must be <= 1%.",
+        ),
+        ExpectTextDuplicatesToBeBelow(
+            max_value=0.02,
+            description="Exact duplicate text ratio must be <= 2%.",
+        ),
+        ExpectFrequentSubstringsToBeBelow(
+            max_value=0.05,
+            description="Most frequent 4-6 word n-gram ratio must be < 5%.",
+        ),
+        ExpectSpecialCharactersRatioToBeBelow(
+            max_value=0.01,
+            description="Texts with >10% non-standard special characters must be <= 1%.",
+        ),
+        ExpectTextPropertyOutliersToBeBelow(
+            max_value=0.1,
+            description="Outlier ratio across text properties must be <= 10%.",
+        ),
+        ExpectPropertyLabelCorrelationToBeBelow(
+            max_value=0.3,
+            description="Single surface text property predictability must be <= 0.30.",
+        ),
     ]
 
 
