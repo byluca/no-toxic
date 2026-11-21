@@ -36,7 +36,6 @@ Building an AI for moderation requires strict adherence to European regulations 
 
 !!! warning "Fairness Constraints & Bias Mitigation"
     The model must not unfairly penalize specific demographic groups. We identified critical fairness constraints:
-    
     - **Contextual Slang & Dialects:** The model must avoid flagging cultural slang (e.g., AAVE) as inherently aggressive.
     - **Protected Identity Terms:** The mere presence of terms related to race, religion, or sexual orientation (e.g., "gay", "muslim", "black") used in a non-offensive, descriptive context must not trigger false positives.
 
@@ -49,4 +48,4 @@ Building an AI for moderation requires strict adherence to European regulations 
 
 All the requirements, data collection strategies, and impact simulations discussed above have been formalized in our official Machine Learning Canvas.
 
-![Machine Learning Canvas](ml_canvas.png)
+![Machine Learning Canvas](assets/ml_canvas.png)

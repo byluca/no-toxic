@@ -5,11 +5,14 @@ site_author: "Team No-Toxic"
 repo_url: https://github.com/se4ai2627-uniba/no-toxic
 repo_name: se4ai2627-uniba/no-toxic
 
+docs_dir: docs
+site_dir: ../site
+
 theme:
   name: material
   icon:
     logo: material/shield-alert-outline
-  favicon: material/shield-alert-outline
+  favicon: assets/favicon.svg
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
@@ -45,3 +48,10 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Milestone 1: milestone-1.md
+  - Milestone 2: milestone-2.md
+  - Milestone 3: milestone-3.md
+  - Getting Started: getting-started.md
