@@ -1,5 +1,6 @@
-import sys
 from pathlib import Path
+import sys
+
 import great_expectations as gx
 import numpy as np
 import pandas as pd
@@ -7,8 +8,9 @@ from scipy import sparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from no_toxic import config
 from gx_runner import StageRunner
+
+from no_toxic import config
 
 PROJECT_ROOT = ROOT
 e = gx.expectations

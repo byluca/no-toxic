@@ -1,8 +1,11 @@
-import great_expectations as gx
 from custom_expectations import (
-    ExpectTrainTestIdsToBeDisjoint, ExpectTestLabelIdsToMatch,
-    ExpectTestLabelRowCountToMatch, ExpectLabelSentinelConsistency,
+    ExpectLabelSentinelConsistency,
+    ExpectTestLabelIdsToMatch,
+    ExpectTestLabelRowCountToMatch,
+    ExpectTrainTestIdsToBeDisjoint,
 )
+import great_expectations as gx
+
 e = gx.expectations
 LABELS = ()
 def configure(labels):

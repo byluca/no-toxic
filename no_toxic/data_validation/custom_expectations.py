@@ -1,15 +1,15 @@
-import string
 from collections import Counter
+import string
 from typing import ClassVar
+
+from great_expectations.execution_engine import PandasExecutionEngine
+from great_expectations.expectations.expectation import BatchExpectation
+from great_expectations.expectations.metrics.metric_provider import metric_value
+from great_expectations.expectations.metrics.table_metric_provider import TableMetricProvider
 import numpy as np
 import pandas as pd
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
-from great_expectations.execution_engine import PandasExecutionEngine
-from great_expectations.expectations.metrics.table_metric_provider import TableMetricProvider
-from great_expectations.expectations.metrics.metric_provider import metric_value
-from great_expectations.expectations.expectation import BatchExpectation
-
+from sklearn.tree import DecisionTreeClassifier
 
 LABELS = ()
 SEED = 42
@@ -101,10 +101,10 @@ def property_outliers(df):
             continue
         lower, upper = q1 - 2*iqr, q3 + 2*iqr
         outliers = (values < lower) | (values > upper)
-        results[name] = dict(q1=float(q1), q3=float(q3), iqr=float(iqr),
-                             lower_bound=float(lower), upper_bound=float(upper),
-                             outlier_count=int(outliers.sum()), sample_count=len(values),
-                             outlier_ratio=float(outliers.mean()))
+        results[name] = {'q1': float(q1), 'q3': float(q3), 'iqr': float(iqr),
+                             'lower_bound': float(lower), 'upper_bound': float(upper),
+                             'outlier_count': int(outliers.sum()), 'sample_count': len(values),
+                             'outlier_ratio': float(outliers.mean())}
     return {'properties': results, 'skipped_properties': skipped}
 
 

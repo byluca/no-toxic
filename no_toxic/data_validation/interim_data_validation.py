@@ -1,12 +1,16 @@
-import sys
 from pathlib import Path
-import pandas as pd
+import sys
+
 import great_expectations as gx
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from no_toxic import config
-from gx_runner import StageRunner
 import custom_expectations as custom
+from gx_runner import StageRunner
+
+from no_toxic import config
+
 LABELS = list(config.labels)
 COLUMNS = ['id', 'comment_text', *LABELS, 'clean_text']
 MIN_LENGTH_PASS = 0.99

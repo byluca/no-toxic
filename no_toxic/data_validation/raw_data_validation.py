@@ -1,12 +1,15 @@
-import sys
 from pathlib import Path
+import sys
+
 import pandas as pd
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from no_toxic import config
-from gx_runner import StageRunner
 import custom_expectations as custom
 import expectation_builders as builders
+from gx_runner import StageRunner
+
+from no_toxic import config
 
 LABELS = list(config.labels)
 
