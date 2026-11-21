@@ -44,6 +44,7 @@ force-sort-within-sections = true
 
 [dependency-groups]
 dev = [
+    "great-expectations>=1.25.0",
     "pytest>=9.2.0",
     "ruff>=0.17.3",
 ]
