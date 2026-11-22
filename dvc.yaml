@@ -1,20 +1,50 @@
 stages:
+  validate_raw:
+    cmd: uv run no_toxic/data_validation/raw_data_validation.py
+    deps:
+    - data/raw/test.csv
+    - data/raw/test_labels.csv
+    - data/raw/train.csv
+    - no_toxic/data_validation/custom_expectations.py
+    - no_toxic/data_validation/expectation_builders.py
+    - no_toxic/data_validation/gx_runner.py
+    - no_toxic/data_validation/raw_data_validation.py
+    outs:
+    - reports/gx_docs/raw
+    - reports/gx_raw.json
+
   preprocess:
     cmd: uv run no_toxic/dataset_cleaning.py
     deps:
     - data/raw/test.csv
     - data/raw/test_labels.csv
     - data/raw/train.csv
+    - reports/gx_raw.json
     outs:
     - data/interim/test.csv
     - data/interim/train.csv
     - data/interim/val.csv
+
+  validate_interim:
+    cmd: uv run no_toxic/data_validation/interim_data_validation.py
+    deps:
+    - data/interim/test.csv
+    - data/interim/train.csv
+    - data/interim/val.csv
+    - no_toxic/data_validation/custom_expectations.py
+    - no_toxic/data_validation/gx_runner.py
+    - no_toxic/data_validation/interim_data_validation.py
+    outs:
+    - reports/gx_docs/interim
+    - reports/gx_interim.json
+
   featurize:
     cmd: uv run no_toxic/featurization.py
     deps:
     - data/interim/test.csv
     - data/interim/train.csv
     - data/interim/val.csv
+    - reports/gx_interim.json
     outs:
     - data/processed/X_test.npz
     - data/processed/X_train.npz
@@ -23,6 +53,19 @@ stages:
     - data/processed/y_train.npy
     - data/processed/y_val.npy
     - models/featurizer.pkl
+
+  validate_processed:
+    cmd: uv run no_toxic/data_validation/processed_data_validation.py
+    deps:
+    - data/processed/X_test.npz
+    - data/processed/X_train.npz
+    - data/processed/X_val.npz
+    - no_toxic/data_validation/gx_runner.py
+    - no_toxic/data_validation/processed_data_validation.py
+    outs:
+    - reports/gx_docs/processed
+    - reports/gx_processed.json
+
   train:
     cmd: uv run no_toxic/modeling/train.py
     deps:
@@ -32,9 +75,11 @@ stages:
     - data/processed/y_test.npy
     - data/processed/y_train.npy
     - data/processed/y_val.npy
+    - reports/gx_processed.json
     outs:
     - models/model.pkl
     - models/thresholds.json
+
   test:
     cmd: uv run no_toxic/modeling/evaluate.py
     deps:

@@ -35,9 +35,11 @@ We implemented a declarative data pipeline, for tracking and reproducing our mac
 **Execution & Verification:**
 
 - The entire pipeline can be seamlessly reproduced locally and remotely using:
+
     ```bash
     dvc repro
     ```
+
 - Upon execution, DVC builds a Directed Acyclic Graph (DAG) and generates a `dvc.lock` file to lock all dependencies, parameters, and MD5 hashes.
 
 ---

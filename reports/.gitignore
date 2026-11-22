@@ -1,2 +1,5 @@
 /per_category_metrics.csv
 /fairness_slices.csv
+/gx_raw.json
+/gx_interim.json
+/gx_processed.json

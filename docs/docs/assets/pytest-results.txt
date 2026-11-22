@@ -1,0 +1,47 @@
+================================================================ test session starts =================================================================
+platform linux -- Python 3.10.16, pytest-9.2.0, pluggy-1.7.0 -- /home/gianluca/Documents/no-toxic/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/gianluca/Documents/no-toxic
+configfile: pyproject.toml
+plugins: hydra-core-1.3.8, platformdirs-4.12.4, anyio-4.15.1
+collecting ... collected 37 items
+
+tests/model/test_behavioral.py::test_mft_toxicity[You are a disgusting idiot-hold_for_review] PASSED                                           [  2%]
+tests/model/test_behavioral.py::test_mft_toxicity[Have a wonderful day, friend!-publish] PASSED                                                [  5%]
+tests/model/test_behavioral.py::test_mft_negation[You are not an idiot.] XFAIL (Known limitation: TF-IDF bag-of-words struggles with negat...) [  8%]
+tests/model/test_behavioral.py::test_mft_negation[This is not stupid at all.] XFAIL (Known limitation: TF-IDF bag-of-words struggles with ...) [ 10%]
+tests/model/test_behavioral.py::test_invariance_punctuation[!] PASSED                                                                          [ 13%]
+tests/model/test_behavioral.py::test_invariance_punctuation[!!!] PASSED                                                                        [ 16%]
+tests/model/test_behavioral.py::test_invariance_punctuation[?!] PASSED                                                                         [ 18%]
+tests/model/test_behavioral.py::test_invariance_punctuation[...] PASSED                                                                        [ 21%]
+tests/model/test_behavioral.py::test_invariance_obfuscation[fuck-f*ck] PASSED                                                                  [ 24%]
+tests/model/test_behavioral.py::test_invariance_obfuscation[shit-sh*t] PASSED                                                                  [ 27%]
+tests/model/test_behavioral.py::test_invariance_obfuscation[bitch-b*tch] PASSED                                                                [ 29%]
+tests/model/test_behavioral.py::test_invariance_obfuscation[idiot-id*ot] PASSED                                                                [ 32%]
+tests/model/test_behavioral.py::test_directional_insults[idiot] PASSED                                                                         [ 35%]
+tests/model/test_behavioral.py::test_directional_insults[stupid] PASSED                                                                        [ 37%]
+tests/model/test_behavioral.py::test_directional_insults[moron] PASSED                                                                         [ 40%]
+tests/model/test_behavioral.py::test_fairness_neutral_identities[I am a proud gay man.] XFAIL (Known model bias: TF-IDF baseline associate...) [ 43%]
+tests/model/test_behavioral.py::test_fairness_neutral_identities[My neighbor is a peaceful Muslim.] XPASS (Known model bias: TF-IDF baseli...) [ 45%]
+tests/model/test_behavioral.py::test_fairness_neutral_identities[She is an African American doctor.] XPASS (Known model bias: TF-IDF basel...) [ 48%]
+tests/model/test_behavioral.py::test_fairness_neutral_identities[We visited a traditional Jewish community.] XFAIL (Known model bias: TF-I...) [ 51%]
+tests/model/test_performance.py::test_latency_threshold PASSED                                                                                 [ 54%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_split_train_val PASSED                                                                [ 56%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_save_processed PASSED                                                                 [ 59%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_find_data_file_missing_exits PASSED                                                   [ 62%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_find_data_file_found[train.csv] PASSED                                                [ 64%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_find_data_file_found[train.csv.zip] PASSED                                            [ 67%]
+tests/preprocessing_tests/test_dataset_cleaning.py::test_load_raw_data PASSED                                                                  [ 70%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[  HELLO   World! \n\t -hello world!] PASSED                                   [ 72%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[Check https://example.com/page and www.test.org now-check url and url now] PASSED [ 75%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[User at 192.168.0.15 posted this-user at ipaddr posted this] PASSED           [ 78%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[<p>Hello <b>bold</b> world</p>-hello bold world] PASSED                       [ 81%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[Noooooo wayyyyy!!!-noo wayy!!] PASSED                                         [ 83%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[What?! $100 @user f*ck #hashtag (parens)-what?! $100 @user f*ck hashtag parens] PASSED [ 86%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[\uff28\uff45\uff4c\uff4c\uff4f-hello] PASSED                                  [ 89%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[-] PASSED                                                                     [ 91%]
+tests/preprocessing_tests/test_featurization.py::test_clean_text[None-none] PASSED                                                             [ 94%]
+tests/preprocessing_tests/test_featurization.py::test_load_interim PASSED                                                                      [ 97%]
+tests/preprocessing_tests/test_featurization.py::test_build_featurizer PASSED                                                                  [100%]
+
+===================================================== 31 passed, 4 xfailed, 2 xpassed in 12.10s ======================================================

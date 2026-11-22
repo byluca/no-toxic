@@ -58,8 +58,8 @@ if __name__ == '__main__':
 
     X_train, y_train = load_features('train')
     X_val, y_val = load_features('val')
-    sys.stderr.write('X train matrix size {}\n'.format(X_train.shape))
-    sys.stderr.write('Y train matrix size {}\n'.format(y_train.shape))
+    sys.stderr.write(f'X train matrix size {X_train.shape}\n')
+    sys.stderr.write(f'Y train matrix size {y_train.shape}\n')
 
     run = mlflow.start_run(run_name=config.run_name)
     with open(config.mlflow_run_id_file, 'w') as fd:
@@ -77,7 +77,7 @@ if __name__ == '__main__':
     t0 = time.time()
     model.fit(X_train, y_train)
     train_time = time.time() - t0
-    sys.stderr.write('Training completed in {:.1f}s\n'.format(train_time))
+    sys.stderr.write(f'Training completed in {train_time:.1f}s\n')
 
     with open(config.model, 'wb') as fd:
         pickle.dump(model, fd, pickle.HIGHEST_PROTOCOL)
@@ -93,9 +93,8 @@ if __name__ == '__main__':
     pred = apply_thresholds(p_val, thresholds)
     hold_rate = pred.any(axis=1).mean()
     recall_any = pred.any(axis=1)[y_val.any(axis=1)].mean()
-    sys.stderr.write('Thresholds chosen on validation:\n{}\n'.format(json.dumps(thresholds, indent=2)))
-    sys.stderr.write("Validation -> held comments: {:.1%} | 'at least one category' recall: {:.1%}\n".format(
-        hold_rate, recall_any))
+    sys.stderr.write(f'Thresholds chosen on validation:\n{json.dumps(thresholds, indent=2)}\n')
+    sys.stderr.write(f"Validation -> held comments: {hold_rate:.1%} | 'at least one category' recall: {recall_any:.1%}\n")
 
     mlflow.log_metrics({
         'train_time_s': train_time,
