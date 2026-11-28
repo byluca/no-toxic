@@ -1,5 +1,6 @@
 import json
 import os
+from pathlib import Path
 import pickle
 import sys
 import time
@@ -14,8 +15,6 @@ from sklearn.multiclass import OneVsRestClassifier
 from no_toxic import config
 from no_toxic.featurization import load_features
 from no_toxic.modeling.evaluate import apply_thresholds
-
-dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
 
 def build_model(model_params):
     """One-vs-rest logistic regression: one independent binary classifier per category."""
@@ -44,6 +43,8 @@ def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
 
 
 if __name__ == '__main__':
+    dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
+
     MODEL_PARAMS = {
         'C': config.C,
         'class_weight': config.class_weight,
@@ -72,7 +73,6 @@ if __name__ == '__main__':
         'seed': config.seed,
     })
 
-    # --- Training
     model = build_model(MODEL_PARAMS)
     t0 = time.time()
     model.fit(X_train, y_train)
@@ -82,9 +82,17 @@ if __name__ == '__main__':
     with open(config.model, 'wb') as fd:
         pickle.dump(model, fd, pickle.HIGHEST_PROTOCOL)
 
-    mlflow.sklearn.log_model(model, name=config.model_name)
+    mlflow.pyfunc.log_model(
+        name=config.model_name,
+        python_model=str(Path(__file__).with_name('moderation_model.py')),
+        artifacts={
+            'featurizer': config.featurizer,
+            'model': config.model,
+            'thresholds': config.thresholds,
+        },
+        model_config={'labels': config.labels, 'target_recall': config.target_recall},
+    )
 
-    # --- Threshold selection on the validation set
     p_val = model.predict_proba(X_val)
     thresholds = select_thresholds(y_val, p_val)
     with open(config.thresholds, 'w') as fd:
