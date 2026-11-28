@@ -1,0 +1,25 @@
+defaults:
+  - model: calibrated_svc
+  - _self_
+
+seed: 42
+target_recall: 0.90
+
+paths:
+  models_dir: models
+  model_file: models/model.pkl
+  thresholds_file: models/thresholds.json
+
+mlflow:
+  repo_owner: se4ai2627-uniba
+  repo_name: no-toxic
+  experiment_name: no-toxic-tfidf-${model.type}
+  run_name: exp_${model.type}
+  experiment_id_file: .mlflow_experiment_id
+  run_id_file: .mlflow_run_id
+
+# Disable Hydra's automatic outputs/ directory creation to keep the repository clean
+hydra:
+  run:
+    dir: .
+  output_subdir: null
