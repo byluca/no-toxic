@@ -1,14 +1,13 @@
 import logging
+from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import dagshub
 import mlflow
-import pandas as pd
 from mlflow import MlflowClient
-from pathlib import Path, PureWindowsPath
-from tempfile import TemporaryDirectory
-
 from mlflow.models import Model
+import pandas as pd
 
 from app import settings
 
