@@ -1,10 +1,10 @@
 import asyncio
 from unittest.mock import MagicMock
 
-import pytest
-from mcp.server.mcpserver.exceptions import ToolError
-
 from app import mcp_server
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import ValidationError
+import pytest
 
 
 @pytest.fixture
@@ -117,5 +117,5 @@ def test_moderate_comment_raises_tool_error_when_not_loaded(monkeypatch):
     ],
 )
 def test_mcp_tool_validation_rejects_empty_inputs(mock_core, tool_name, arguments):
-    with pytest.raises(Exception):
+    with pytest.raises((ValidationError, ToolError)):
         asyncio.run(mcp_server.mcp.call_tool(tool_name, arguments))
