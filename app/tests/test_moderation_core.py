@@ -39,13 +39,20 @@ def _reset_artifacts():
 
 
 @pytest.fixture
-def fake_env(monkeypatch):
+def fake_env(monkeypatch, tmp_path):
     """Sostituisce DagsHub, MLflow, MlflowClient e settings con dei fake."""
     impl = _DummyImpl()
     fake_model = MagicMock()
     fake_model.unwrap_python_model.return_value = impl
     fake_model.predict.side_effect = (
         lambda df: [{"text": t, "decision": "allow"} for t in df["text"]]
+    )
+
+    model_dir = tmp_path / "downloaded_model"
+    model_dir.mkdir()
+    (model_dir / "MLmodel").write_text(
+        "flavors:\n  python_function:\n    loader_module: mlflow.pyfunc\n",
+        encoding="utf-8",
     )
 
     fake_mv = SimpleNamespace(version="7", run_id="run-abc")
@@ -56,6 +63,7 @@ def fake_env(monkeypatch):
     )
 
     fake_mlflow = MagicMock()
+    fake_mlflow.artifacts.download_artifacts.return_value = str(model_dir)
     fake_mlflow.pyfunc.load_model.return_value = fake_model
     fake_dagshub = MagicMock()
 
@@ -65,16 +73,20 @@ def fake_env(monkeypatch):
         tracking_uri="file:///tmp/mlruns",
     )
 
-    # I nomi sono legati nel namespace di `app.core`, quindi si patchano lì.
     monkeypatch.setattr(core, "MlflowClient", lambda: fake_client)
     monkeypatch.setattr(core, "mlflow", fake_mlflow)
     monkeypatch.setattr(core, "dagshub", fake_dagshub)
     monkeypatch.setattr(core, "settings", fake_settings)
 
     return SimpleNamespace(
-        impl=impl, model=fake_model, client=fake_client,
-        mlflow=fake_mlflow, dagshub=fake_dagshub,
-        settings=fake_settings, mv=fake_mv,
+        impl=impl,
+        model=fake_model,
+        model_dir=model_dir,
+        client=fake_client,
+        mlflow=fake_mlflow,
+        dagshub=fake_dagshub,
+        settings=fake_settings,
+        mv=fake_mv,
     )
 
 
@@ -87,6 +99,8 @@ def test_require_loaded_raises_when_not_loaded():
 
 def test_load_model_populates_artifacts(fake_env):
     load_model()
+
+    expected_uri = f"models:/{fake_env.settings.model_name}/{fake_env.mv.version}"
 
     assert core.artifacts["model"] is fake_env.model
     assert core.artifacts["impl"] is fake_env.impl
@@ -101,9 +115,12 @@ def test_load_model_populates_artifacts(fake_env):
     fake_env.mlflow.set_tracking_uri.assert_called_once_with(
         fake_env.settings.tracking_uri
     )
-    fake_env.mlflow.pyfunc.load_model.assert_called_once_with(
-        f"models:/{fake_env.settings.model_name}/{fake_env.mv.version}"
+    fake_env.mlflow.artifacts.download_artifacts.assert_called_once()
+    assert (
+        fake_env.mlflow.artifacts.download_artifacts.call_args.kwargs["artifact_uri"]
+        == expected_uri
     )
+    fake_env.mlflow.pyfunc.load_model.assert_called_once_with(str(fake_env.model_dir))
 
 
 def test_get_model_info_after_load(fake_env):
