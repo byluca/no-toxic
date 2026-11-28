@@ -1,69 +1,134 @@
-"""Unit tests for `no_toxic.modeling.moderation_model` (`clean_text` and `ModerationModel`)."""
+"""Unit tests for `app.core`."""
 
-import json
-import pickle
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
-import numpy as np
+import pytest
 
-from no_toxic.modeling.moderation_model import ModerationModel, clean_text
-
-
-class _DummyFeaturizer:
-    """Minimal featurizer stub returning a zero matrix of matching batch size."""
-
-    def transform(self, texts):
-        return np.zeros((len(texts), 2))
-
-
-class _DummyClassifier:
-    """Minimal multi-label classifier stub returning fixed probabilities."""
-
-    def predict_proba(self, X):
-        # Simulate 6 category probabilities per sample: high for 'toxic' (0.90), low for the rest (0.05)
-        return np.tile([0.90, 0.05, 0.05, 0.05, 0.05, 0.05], (X.shape[0], 1))
+from app import core
+from app.core import (
+    ArtifactsNotLoadedError,
+    get_model_info,
+    load_model,
+    moderate,
+    unload_model,
+)
 
 
-def test_clean_text_normalizes_urls_ips_html_and_repeats():
-    raw = "Check http://example.com from 192.168.1.1 <b>NOOOOOO</b>!!!"
-    cleaned = clean_text(raw)
-    assert cleaned == "check url from ipaddr noo !!"
+class _DummyImpl:
+    """Stand-in per `unwrap_python_model()` (espone `describe()`)."""
 
-
-def test_moderation_model_predict_and_describe(tmp_path):
     labels = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"]
-    thresholds = {label: 0.50 for label in labels}
+    thresholds = {label: 0.5 for label in labels}
+    target_recall = 0.90
 
-    feat_path = tmp_path / "featurizer.pkl"
-    model_path = tmp_path / "model.pkl"
-    thr_path = tmp_path / "thresholds.json"
+    def describe(self):
+        return {
+            "labels": list(self.labels),
+            "thresholds": dict(self.thresholds),
+            "target_recall": self.target_recall,
+        }
 
-    with open(feat_path, "wb") as fd:
-        pickle.dump(_DummyFeaturizer(), fd)
-    with open(model_path, "wb") as fd:
-        pickle.dump(_DummyClassifier(), fd)
-    with open(thr_path, "w", encoding="utf-8") as fd:
-        json.dump(thresholds, fd)
 
-    context = SimpleNamespace(
-        artifacts={
-            "featurizer": str(feat_path),
-            "model": str(model_path),
-            "thresholds": str(thr_path),
-        },
-        model_config={"labels": labels, "target_recall": 0.90},
+@pytest.fixture(autouse=True)
+def _reset_artifacts():
+    """Ogni test parte e finisce con il registro `artifacts` vuoto."""
+    unload_model()
+    yield
+    unload_model()
+
+
+@pytest.fixture
+def fake_env(monkeypatch):
+    """Sostituisce DagsHub, MLflow, MlflowClient e settings con dei fake."""
+    impl = _DummyImpl()
+    fake_model = MagicMock()
+    fake_model.unwrap_python_model.return_value = impl
+    fake_model.predict.side_effect = (
+        lambda df: [{"text": t, "decision": "allow"} for t in df["text"]]
     )
 
-    wrapper = ModerationModel()
-    wrapper.load_context(context)
+    fake_mv = SimpleNamespace(version="7", run_id="run-abc")
+    fake_client = MagicMock()
+    fake_client.get_model_version_by_alias.return_value = fake_mv
+    fake_client.get_run.return_value = SimpleNamespace(
+        data=SimpleNamespace(metrics={"f1": 0.9})
+    )
 
-    desc = wrapper.describe()
-    assert desc["labels"] == labels
-    assert desc["target_recall"] == 0.90
+    fake_mlflow = MagicMock()
+    fake_mlflow.pyfunc.load_model.return_value = fake_model
+    fake_dagshub = MagicMock()
 
-    results = wrapper.predict(["You are sooooo toxic http://spam.test"])
-    assert len(results) == 1
-    assert results[0]["cleaned_text"] == "you are soo toxic url"
-    assert results[0]["decision"] == "hold_for_review"
-    assert results[0]["flagged_labels"] == ["toxic"]
-    assert results[0]["probabilities"]["toxic"] == 0.9
+    fake_settings = SimpleNamespace(
+        model_name="toxicity",
+        model_alias="champion",
+        tracking_uri="file:///tmp/mlruns",
+    )
+
+    # I nomi sono legati nel namespace di `app.core`, quindi si patchano lì.
+    monkeypatch.setattr(core, "MlflowClient", lambda: fake_client)
+    monkeypatch.setattr(core, "mlflow", fake_mlflow)
+    monkeypatch.setattr(core, "dagshub", fake_dagshub)
+    monkeypatch.setattr(core, "settings", fake_settings)
+
+    return SimpleNamespace(
+        impl=impl, model=fake_model, client=fake_client,
+        mlflow=fake_mlflow, dagshub=fake_dagshub,
+        settings=fake_settings, mv=fake_mv,
+    )
+
+
+def test_require_loaded_raises_when_not_loaded():
+    with pytest.raises(ArtifactsNotLoadedError):
+        get_model_info()
+    with pytest.raises(ArtifactsNotLoadedError):
+        moderate("hello")
+
+
+def test_load_model_populates_artifacts(fake_env):
+    load_model()
+
+    assert core.artifacts["model"] is fake_env.model
+    assert core.artifacts["impl"] is fake_env.impl
+    assert core.artifacts["version"] == "7"
+    assert core.artifacts["run_id"] == "run-abc"
+    assert core.artifacts["metrics"] == {"f1": 0.9}
+
+    fake_env.dagshub.init.assert_called_once()
+    fake_env.client.get_model_version_by_alias.assert_called_once_with(
+        fake_env.settings.model_name, fake_env.settings.model_alias
+    )
+    fake_env.mlflow.set_tracking_uri.assert_called_once_with(
+        fake_env.settings.tracking_uri
+    )
+    fake_env.mlflow.pyfunc.load_model.assert_called_once_with(
+        f"models:/{fake_env.settings.model_name}/{fake_env.mv.version}"
+    )
+
+
+def test_get_model_info_after_load(fake_env):
+    load_model()
+    info = get_model_info()
+
+    assert info["name"] == fake_env.settings.model_name
+    assert info["source"] == "mlflow-registry"
+    assert info["alias"] == fake_env.settings.model_alias
+    assert info["version"] == "7"
+    assert info["run_id"] == "run-abc"
+    assert info["labels"] == _DummyImpl.labels
+    assert info["thresholds"] == _DummyImpl.thresholds
+    assert info["target_recall"] == 0.90
+    assert info["metrics"] == {"f1": 0.9}
+
+
+def test_moderate_after_load(fake_env):
+    load_model()
+    result = moderate("You are sooooo toxic")
+    assert result == {"text": "You are sooooo toxic", "decision": "allow"}
+
+
+def test_unload_clears_artifacts(fake_env):
+    load_model()
+    assert core.artifacts
+    unload_model()
+    assert core.artifacts == {}
