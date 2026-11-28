@@ -1,5 +1,6 @@
 .mlflow_experiment_id
 .mlflow_run_id
+.gradio
 
 # Mac OS-specific storage files
 .DS_Store
