@@ -5,6 +5,10 @@ import dagshub
 import mlflow
 import pandas as pd
 from mlflow import MlflowClient
+from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryDirectory
+
+from mlflow.models import Model
 
 from app import settings
 
@@ -26,8 +30,26 @@ def load_model() -> None:
     client = MlflowClient()
 
     mv = client.get_model_version_by_alias(settings.model_name, settings.model_alias)
-    # Load by version number (not by alias): metadata and model are guaranteed consistent
-    model = mlflow.pyfunc.load_model(f"models:/{settings.model_name}/{mv.version}")
+    model_uri = f"models:/{settings.model_name}/{mv.version}"
+
+    with TemporaryDirectory() as temp_dir:
+         model_dir = Path(
+             mlflow.artifacts.download_artifacts(
+                 artifact_uri=model_uri,
+                 dst_path=temp_dir,
+             )
+         )
+
+         metadata_path = model_dir / "MLmodel"
+         metadata = Model.load(metadata_path)
+         pyfunc_config = metadata.flavors["python_function"]
+         code_path = pyfunc_config.get("model_code_path", "")
+
+         if "\\" in code_path:
+             pyfunc_config["model_code_path"] = PureWindowsPath(code_path).name
+             metadata.save(metadata_path)
+
+         model = mlflow.pyfunc.load_model(str(model_dir))
 
     artifacts.clear()
     artifacts.update(
@@ -68,5 +90,3 @@ def get_model_info() -> dict:
 def moderate(text: str) -> dict[str, Any]:
     _require_loaded()
     return artifacts["model"].predict(pd.DataFrame({"text": [text]}))[0]
-
-
