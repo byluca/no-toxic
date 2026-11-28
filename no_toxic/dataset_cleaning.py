@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from no_toxic import config
-from no_toxic.featurization import clean_text
+from no_toxic.modeling.moderation_model import clean_text
 
 
 def find_data_file(name):

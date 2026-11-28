@@ -27,10 +27,10 @@ class_weight = 'balanced'
 solver = 'liblinear'
 max_iter = 200
 
-run_name = 'trial_demo'
-model_name = 'tfidf-logreg'
+run_name = 'trial_demo-wrap'
+model_name = 'tfidf-logreg-wrap'
 
-mlflow_experiment_name = 'no-toxic-tfidf-logreg'
+mlflow_experiment_name = 'no-toxic-tfidf-logreg-wrapp'
 mlflow_experiment_id_file = '.mlflow_experiment_id'
 # Id of the run created by train.py; evaluate.py reopens it so that train and evaluate share one run
 mlflow_run_id_file = '.mlflow_run_id'
