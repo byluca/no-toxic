@@ -70,7 +70,3 @@ def moderate(text: str) -> dict[str, Any]:
     return artifacts["model"].predict(pd.DataFrame({"text": [text]}))[0]
 
 
-# idk if it is necessary
-def moderate_batch(texts: list[str]) -> list[dict[str, Any]]:
-    _require_loaded()
-    return artifacts["model"].predict(pd.DataFrame({"text": texts})) 
