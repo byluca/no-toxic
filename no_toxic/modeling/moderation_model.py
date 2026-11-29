@@ -1,8 +1,12 @@
+import json
+import pickle
+import re
 from typing import Any
-import json, pickle, re, unicodedata
+import unicodedata
+
 import mlflow
-import pandas as pd
 from mlflow.models import set_model
+import pandas as pd
 
 URL_RE = re.compile(r'(?:https?://|www\.)\S+')
 IP_RE = re.compile(r'\b\d{1,3}(?:\.\d{1,3}){3}\b')

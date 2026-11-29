@@ -10,6 +10,7 @@ from sklearn.pipeline import FeatureUnion
 
 from no_toxic import config
 
+
 def load_interim(name):
     # keep_default_na=False keeps empty texts as "" instead of turning them into NaN
     df = pd.read_csv(os.path.join(config.interim_dir, name + '.csv'), keep_default_na=False)
