@@ -73,19 +73,54 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 - Great Expectations code: [Validation modules](https://github.com/se4ai2627-uniba/no-toxic/tree/2788b6f35b5051c552584a699e936fa519ff8387/no_toxic/data_validation) and [custom expectations](https://github.com/se4ai2627-uniba/no-toxic/blob/2788b6f35b5051c552584a699e936fa519ff8387/no_toxic/data_validation/custom_expectations.py).
 - Execution evidence: [Pytest screenshot](docs/docs/assets/pytest-results.png), [full Pytest output](docs/docs/assets/pytest-results.txt), and [Ruff output](docs/docs/assets/ruff-check.txt).
 
+---
+
+### Milestone 4: Configuration Management, Model Packaging & Serving
+
+**Status:** Completed  
+**Objective:** Expose the moderation service via REST API, Gradio UI and Model Context Protocol (MCP); and finally formalize governance through Model and Dataset Cards.
+
+**Key deliverables:**
+
+- **Modular Configuration Management (Hydra):** Replaced hardcoded hyperparameters and environment constants with a modular configuration hierarchy (`conf/config.yaml` and `conf/model/*.yaml` for `logreg`, `calibrated_svc`, and `complement_nb`), decorating `no_toxic/modeling/train.py` with `@hydra.main(...)` to support dynamic parameter injection and CLI overrides while preserving per-label threshold calibration.
+- **Model Packaging & Registry Interoperability:** Encapsulated text normalization (`clean_text`), TF-IDF feature extraction (`featurizer.pkl`), multi-label prediction (`model.pkl`), and calibrated triage thresholding (`thresholds.json`) into a custom MLflow `pyfunc` wrapper (`ModerationModel` in `no_toxic/modeling/moderation_model.py`) resolved via the `champion` registry alias in `app/core.py` to prevent train-serving skew.
+- **REST API & Human-in-the-Loop Web UI (FastAPI + Gradio):** Implemented a FastAPI service (`app/api.py`) with `lifespan` model management, standardized Pydantic JSON envelopes, health/metadata endpoints (`GET /`, `GET /model-info`), a scoring endpoint (`POST /moderation` returning `publish` vs `hold_for_review`), and a mounted interactive Gradio interface (`GET /gradio`) for human moderators.
+- **Agentic Integration via Model Context Protocol (MCP):** Built the `no-toxic-moderation` MCP server (`app/mcp_server.py`) exposing `get_model_info` and `moderate_comment` tools for LLM agents and MCP-compatible clients.
+- **Serving & Lifecycle Automated Testing:** Added unit and integration test suites (`app/tests/test_moderation_core.py`, `app/tests/test_api.py`, and `app/tests/test_mcp_server.py`) covering artifact lifecycle management, HTTP `200`/`422`/`503` responses, Gradio input validation, and MCP tool execution.
+- **Transparency & Governance Documentation:** Authored standardized Hugging Face Dataset Card and Mitchell et al. Model Card documentation detailing dataset splits, normalization rules, disaggregated metrics, known lexical limitations, and mandatory human-in-the-loop safeguards.
+
+**Artifacts and links:**
+
+- Milestone documentation: [Milestone 4](docs/docs/milestone-4.md), including architecture details, endpoint specifications, test coverage, and run commands.
+- Governance cards: [Dataset Card](docs/docs/assets/DATASET_CARD.md) and [Model Card](docs/docs/assets/MODEL_CARD.md).
+- Configuration & Packaging code: `conf/`, `no_toxic/modeling/moderation_model.py`, and `app/core.py`.
+- Serving & Testing code: `app/api.py`, `app/mcp_server.py`, and `app/tests/`.
+
 ## Project Organization
 
 ```text
-├── data
-│   ├── external       <- Data from third party sources.
-│   ├── interim        <- Intermediate data that has been transformed.
-│   ├── processed      <- The final, canonical data sets for modeling.
-│   └── raw            <- The original, immutable data dump.
+├── app                    <- Serving interfaces (FastAPI, Gradio UI, MCP server) and serving tests.
+│   ├── schemas            <- Pydantic request/response schemas and validation models.
+│   ├── settings           <- Application and serving environment settings.
+│   ├── tests              <- Unit and integration tests for core lifecycle, REST API, and MCP server.
+│   ├── api.py             <- FastAPI application and mounted Gradio moderation interface.
+│   ├── core.py            <- Centralized MLflow registry loader and inference lifecycle manager.
+│   └── mcp_server.py      <- Model Context Protocol (MCP) server exposing moderation tools.
 │
-├── docs               <- Documentation configuration and authoring guide.
-│   ├── docs           <- MkDocs source pages and images.
-│   ├── README.md      <- Instructions for building and previewing the documentation.
-│   └── mkdocs.yml     <- MkDocs configuration and chronological navigation.
+├── conf                   <- Hydra hierarchical configuration files.
+│   ├── model              <- Model-specific hyperparameter configurations (logreg, calibrated_svc, complement_nb).
+│   └── config.yaml        <- Global paths, seed, target recall, label names, and tracking settings.
+│
+├── data
+│   ├── external           <- Data from third party sources.
+│   ├── interim            <- Intermediate data that has been transformed.
+│   ├── processed          <- The final, canonical data sets for modeling.
+│   └── raw                <- The original, immutable data dump.
+│
+├── docs                   <- Documentation configuration and authoring guide.
+│   ├── docs               <- MkDocs source pages, governance cards (DATASET_CARD.md, MODEL_CARD.md), and images.
+│   ├── README.md          <- Instructions for building and previewing the documentation.
+│   └── mkdocs.yml         <- MkDocs configuration and chronological navigation.
 │
 ├── models             <- Shared inference artifacts (ignored by Git).
 │
@@ -96,19 +131,20 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 ├── reports            <- Generated analysis reports and figures.
 │
 ├── no_toxic           <- Source code for use in this project.
-│   ├── data_validation     <- Folder containing the scripts for great expectations
+│   ├── data_validation         <- Folder containing the scripts for great expectations
 │   ├── modeling
 │   │   ├── __init__.py
-│   │   ├── evaluate.py     <- Code to evaluate model performance
-│   │   └── train.py        <- Code to train models
-│   ├── __init__.py         <- Makes no_toxic a Python module
-│   ├── config.py           <- Store useful variables and configuration
-│   ├── dataset_cleaning.py <- Scripts to clean and split the dataset
-│   └── featurization.py    <- Code to create features (TF-IDF) for modeling
+│   │   ├── evaluate.py         <- Code to evaluate model performance
+│   │   ├── moderation_model.py <- Custom MLflow pyfunc wrapper encapsulating preprocessing and inference
+│   │   └── train.py            <- Hydra-enabled code to train models and calibrate thresholds
+│   ├── __init__.py             <- Makes no_toxic a Python module
+│   ├── config.py               <- Store useful variables and configuration
+│   ├── dataset_cleaning.py     <- Scripts to clean and split the dataset
+│   └── featurization.py        <- Code to create features (TF-IDF) for modeling
 │
 ├── tests
-│   ├── model                 <- Behavioutal ml model tests
-│   └── preprocessing_tests   <- Tests on the preprocessing functions
+│   ├── model                   <- Behavioutal ml model tests
+│   └── preprocessing_tests     <- Tests on the preprocessing functions
 │
 ├── LICENSE            <- Open-source license if one is chosen
 ├── README.md          <- The top-level README for developers using this project.
@@ -116,5 +152,3 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 ├── dvc.lock           <- Locked DVC pipeline dependencies and outputs.
 ├── pyproject.toml     <- Project configuration file with package metadata and tools.
 └── uv.lock            <- Locked Python dependency versions.
-
-```
