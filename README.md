@@ -100,12 +100,12 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 
 ```text
 ├── app                    <- Serving interfaces (FastAPI, Gradio UI, MCP server) and serving tests.
-│   ├── schemas            <- Pydantic request/response schemas and validation models.
-│   ├── settings           <- Application and serving environment settings.
 │   ├── tests              <- Unit and integration tests for core lifecycle, REST API, and MCP server.
 │   ├── api.py             <- FastAPI application and mounted Gradio moderation interface.
 │   ├── core.py            <- Centralized MLflow registry loader and inference lifecycle manager.
-│   └── mcp_server.py      <- Model Context Protocol (MCP) server exposing moderation tools.
+│   ├── mcp_server.py      <- Model Context Protocol (MCP) server exposing moderation tools.
+│   ├── schemas.py         <- Pydantic request/response schemas and validation models.
+│   └── settings.py        <- Application and serving environment settings.
 │
 ├── conf                   <- Hydra hierarchical configuration files.
 │   ├── model              <- Model-specific hyperparameter configurations (logreg, calibrated_svc, complement_nb).
