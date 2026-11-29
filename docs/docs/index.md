@@ -28,4 +28,5 @@ Use the navigation menu to explore our engineering progress:
 - **:material-flag-triangle: [Milestone 1](milestone-1.md)** — Requirements engineering, business objectives, and ethical safeguards (ML Canvas).
 - **:material-source-branch: [Milestone 2](milestone-2.md)** — Data versioning, reproducible pipelines (DVC), and experiment tracking (MLflow).
 - **:material-test-tube: [Milestone 3](milestone-3.md)** — Code quality, automated tests, inference checks, and data validation with Great Expectations.
+- **:material-api: [Milestone 4](milestone-4.md)** — MLflow `pyfunc` packaging, FastAPI/Gradio/MCP serving, Hydra configuration, and Model/Dataset Cards.
 - **:material-rocket-launch: [Getting Started](getting-started.md)** — Step-by-step guide to set up the environment and reproduce the code.

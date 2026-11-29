@@ -26,3 +26,18 @@ And then if you want to run the whole test suite:
    ```bash
    uv run pytest -v
    ```
+To start the REST API (`/docs`) and Gradio moderator interface (`/gradio`):
+
+   ```bash
+   uv run fastapi dev app/api.py
+   ```
+
+To run the MCP server: 
+
+ ```bash
+ uv run python app/mcp_server.py
+ ```
+
+
+
+
