@@ -58,5 +58,5 @@ nav:
       - Milestone 3: milestone-3.md
       - Milestone 4: milestone-4.md
   - Governance Cards:
-      - Dataset Card: DATASET_CARD.md
-      - Model Card: MODEL_CARD.md
+      - Dataset Card: assets/DATASET_CARD.md
+      - Model Card: assets/MODEL_CARD.md
