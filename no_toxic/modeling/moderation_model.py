@@ -40,7 +40,7 @@ class ModerationModel(mlflow.pyfunc.PythonModel):
         return {"labels": self.labels, "thresholds": self.thresholds,
                 "target_recall": self.target_recall}
 
-    def predict(self, model_input: list[str]) -> list[dict[str, Any]]:
+    def predict(self, model_input: list[str]) -> list[dict[str, str | list[str] | dict[str, float]]]:
         texts = (model_input["text"].tolist()
                  if isinstance(model_input, pd.DataFrame) else list(model_input))
         cleaned = [clean_text(t) for t in texts]
