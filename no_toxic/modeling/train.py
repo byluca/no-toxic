@@ -1,12 +1,10 @@
 import json
 import os
-from pathlib import Path
 import pickle
 import sys
 import time
 
 import dagshub
-import hydra
 from hydra.utils import instantiate
 import mlflow
 import numpy as np
@@ -18,13 +16,13 @@ from no_toxic.featurization import load_features
 from no_toxic.modeling.evaluate import apply_thresholds
 
 
-def build_model(cfg):
-    return instantiate(cfg.model)
+def build_model(cfg: DictConfig):
+    return instantiate(cfg.model.params)
 
 
-def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
+def select_thresholds(y_true, y_prob, labels, target_recall=0.90):
     thresholds = {}
-    for j, label in enumerate(config.labels):
+    for j, label in enumerate(labels):
         prec, rec, thr = precision_recall_curve(y_true[:, j], y_prob[:, j])
         # precision and recall have one more element than thr, so drop the last one
         prec, rec = prec[:-1], rec[:-1]
@@ -40,7 +38,6 @@ def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
     return thresholds
 
 
-@hydra.main(version_base=None, config_path="../../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     dagshub.init(
         repo_owner=cfg.mlflow.repo_owner,
@@ -48,10 +45,7 @@ def main(cfg: DictConfig) -> None:
         mlflow=True,
     )
 
-    current_model_type = cfg.model.type
-    model_params = OmegaConf.to_container(cfg.model.params, resolve=True)
     labels = list(config.labels)
-
     os.makedirs(cfg.paths.models_dir, exist_ok=True)
 
     experiment = mlflow.set_experiment(cfg.mlflow.experiment_name)
@@ -68,13 +62,13 @@ def main(cfg: DictConfig) -> None:
             fd.write(run.info.run_id)
 
         mlflow.log_params({
-            "model_type": current_model_type,
-            **model_params,
+            "model_type": cfg.model.name,
+            **cfg.model.params.estimator,
             "target_recall": cfg.target_recall,
             "seed": cfg.seed,
         })
 
-        model = build_model(model_params=model_params, model_type=current_model_type)
+        model = build_model(cfg)
         t0 = time.time()
         model.fit(X_train, y_train)
         train_time = time.time() - t0
@@ -92,8 +86,8 @@ def main(cfg: DictConfig) -> None:
             json.dump(thresholds, fd, indent=2)
 
         mlflow.pyfunc.log_model(
-            name=f"tfidf-{current_model_type}-wrapper",
-            python_model=str(Path(__file__).with_name("moderation_model.py")),
+            name=f"tfidf-{cfg.model.name}",
+            python_model="no_toxic/modeling/moderation_model.py",
             artifacts={
                 "featurizer": str(config.featurizer),
                 "model": cfg.paths.model_file,
@@ -120,4 +114,5 @@ def main(cfg: DictConfig) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    loaded_cfg = OmegaConf.load("params.yaml")
+    main(loaded_cfg)

@@ -1,5 +1,8 @@
-_target_: sklearn.multiclass.OneVsRestClassifier
-n_jobs: -1
-estimator:
-  _target_: sklearn.naive_bayes.ComplementNB
-  alpha: 1.0
+name: complement_nb
+run_name: alpha:${params.estimator.alpha}
+params:
+  _target_: sklearn.multiclass.OneVsRestClassifier
+  n_jobs: -1
+  estimator:
+    _target_: sklearn.naive_bayes.ComplementNB
+    alpha: 1.0

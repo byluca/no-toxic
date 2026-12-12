@@ -1,93 +1,108 @@
 stages:
   validate_raw:
-    cmd: uv run no_toxic/data_validation/raw_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.raw_data_validation
     deps:
-    - data/raw/test.csv
-    - data/raw/test_labels.csv
-    - data/raw/train.csv
-    - no_toxic/data_validation/custom_expectations.py
-    - no_toxic/data_validation/expectation_builders.py
-    - no_toxic/data_validation/gx_runner.py
-    - no_toxic/data_validation/raw_data_validation.py
+      - data/raw/test.csv
+      - data/raw/test_labels.csv
+      - data/raw/train.csv
+      - no_toxic/config.py
+      - no_toxic/data_validation/custom_expectations.py
+      - no_toxic/data_validation/expectation_builders.py
+      - no_toxic/data_validation/gx_runner.py
+      - no_toxic/data_validation/raw_data_validation.py
     outs:
-    - reports/gx_docs/raw
-    - reports/gx_raw.json
+      - reports/gx_docs/raw
+      - reports/gx_raw.json
 
   preprocess:
-    cmd: uv run no_toxic/dataset_cleaning.py
+    cmd: uv run python -m no_toxic.dataset_cleaning
     deps:
-    - data/raw/test.csv
-    - data/raw/test_labels.csv
-    - data/raw/train.csv
-    - reports/gx_raw.json
+      - data/raw/test.csv
+      - data/raw/test_labels.csv
+      - data/raw/train.csv
+      - no_toxic/config.py
+      - no_toxic/dataset_cleaning.py
+      - reports/gx_raw.json
     outs:
-    - data/interim/test.csv
-    - data/interim/train.csv
-    - data/interim/val.csv
+      - data/interim/test.csv
+      - data/interim/train.csv
+      - data/interim/val.csv
 
   validate_interim:
-    cmd: uv run no_toxic/data_validation/interim_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.interim_data_validation
     deps:
-    - data/interim/test.csv
-    - data/interim/train.csv
-    - data/interim/val.csv
-    - no_toxic/data_validation/custom_expectations.py
-    - no_toxic/data_validation/gx_runner.py
-    - no_toxic/data_validation/interim_data_validation.py
+      - data/interim/test.csv
+      - data/interim/train.csv
+      - data/interim/val.csv
+      - no_toxic/config.py
+      - no_toxic/data_validation/custom_expectations.py
+      - no_toxic/data_validation/gx_runner.py
+      - no_toxic/data_validation/interim_data_validation.py
     outs:
-    - reports/gx_docs/interim
-    - reports/gx_interim.json
+      - reports/gx_docs/interim
+      - reports/gx_interim.json
 
   featurize:
-    cmd: uv run no_toxic/featurization.py
+    cmd: uv run python -m no_toxic.featurization
     deps:
-    - data/interim/test.csv
-    - data/interim/train.csv
-    - data/interim/val.csv
-    - reports/gx_interim.json
+      - data/interim/test.csv
+      - data/interim/train.csv
+      - data/interim/val.csv
+      - reports/gx_interim.json
+      - no_toxic/config.py
+      - no_toxic/featurization.py
     outs:
-    - data/processed/X_test.npz
-    - data/processed/X_train.npz
-    - data/processed/X_val.npz
-    - data/processed/y_test.npy
-    - data/processed/y_train.npy
-    - data/processed/y_val.npy
-    - models/featurizer.pkl
+      - data/processed/X_test.npz
+      - data/processed/X_train.npz
+      - data/processed/X_val.npz
+      - data/processed/y_test.npy
+      - data/processed/y_train.npy
+      - data/processed/y_val.npy
+      - models/featurizer.pkl
 
   validate_processed:
-    cmd: uv run no_toxic/data_validation/processed_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.processed_data_validation
     deps:
-    - data/processed/X_test.npz
-    - data/processed/X_train.npz
-    - data/processed/X_val.npz
-    - no_toxic/data_validation/gx_runner.py
-    - no_toxic/data_validation/processed_data_validation.py
+      - data/processed/X_test.npz
+      - data/processed/X_train.npz
+      - data/processed/X_val.npz
+      - no_toxic/config.py
+      - no_toxic/data_validation/gx_runner.py
+      - no_toxic/data_validation/processed_data_validation.py
     outs:
-    - reports/gx_docs/processed
-    - reports/gx_processed.json
+      - reports/gx_docs/processed
+      - reports/gx_processed.json
 
   train:
-    cmd: uv run no_toxic/modeling/train.py
+    cmd: uv run python -m no_toxic.modeling.train
+    params:
+      - model
     deps:
-    - data/processed/X_test.npz
-    - data/processed/X_train.npz
-    - data/processed/X_val.npz
-    - data/processed/y_test.npy
-    - data/processed/y_train.npy
-    - data/processed/y_val.npy
-    - reports/gx_processed.json
+      - no_toxic/config.py
+      - no_toxic/modeling/train.py
+      - no_toxic/modeling/moderation_model.py
+      - data/processed/X_train.npz
+      - data/processed/X_val.npz
+      - data/processed/y_train.npy
+      - data/processed/y_val.npy
+      - models/featurizer.pkl
+      - reports/gx_processed.json
     outs:
-    - models/model.pkl
-    - models/thresholds.json
+      - models/model.pkl
+      - models/thresholds.json
 
   test:
-    cmd: uv run no_toxic/modeling/evaluate.py
+    cmd: uv run python -m no_toxic.modeling.evaluate
     deps:
-    - data/processed/X_test.npz
-    - data/processed/y_test.npy
-    - models/featurizer.pkl
-    - models/model.pkl
-    - models/thresholds.json
+      - no_toxic/config.py
+      - no_toxic/modeling/evaluate.py
+      - no_toxic/modeling/moderation_model.py
+      - data/interim/test.csv
+      - data/processed/X_test.npz
+      - data/processed/y_test.npy
+      - models/featurizer.pkl
+      - models/model.pkl
+      - models/thresholds.json
     outs:
-    - reports/fairness_slices.csv
-    - reports/per_category_metrics.csv
+      - reports/fairness_slices.csv
+      - reports/per_category_metrics.csv

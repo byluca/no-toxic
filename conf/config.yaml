@@ -13,8 +13,8 @@ paths:
 mlflow:
   repo_owner: se4ai2627-uniba
   repo_name: no-toxic
-  experiment_name: no-toxic-tfidf-${model.type}
-  run_name: exp_${model.type}
+  experiment_name: no-toxic-tfidf-${model.name}
+  run_name: ${model.name}_${model.run_name}
   experiment_id_file: .mlflow_experiment_id
   run_id_file: .mlflow_run_id
 

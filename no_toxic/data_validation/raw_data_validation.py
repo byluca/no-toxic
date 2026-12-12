@@ -5,11 +5,12 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-import custom_expectations as custom
-import expectation_builders as builders
-from gx_runner import StageRunner
+from omegaconf import OmegaConf
 
 from no_toxic import config
+from no_toxic.data_validation import custom_expectations as custom
+from no_toxic.data_validation import expectation_builders as builders
+from no_toxic.data_validation.gx_runner import StageRunner
 
 LABELS = list(config.labels)
 
@@ -20,7 +21,8 @@ def load_raw_data(name):
     return pd.read_csv(path, dtype={'id': str}, keep_default_na=False, na_values=[''])
 
 def main():
-    custom.configure(LABELS, seed=config.seed, raw_loader=load_raw_data)
+    cfg = OmegaConf.load("params.yaml")
+    custom.configure(LABELS, cfg.seed, raw_loader=load_raw_data)
     builders.configure(LABELS)
     runner = StageRunner('raw')
     # Label-dependent NLP checks require the six labels, which raw test lacks.

@@ -6,10 +6,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-import custom_expectations as custom
-from gx_runner import StageRunner
+from omegaconf import OmegaConf
 
 from no_toxic import config
+from no_toxic.data_validation import custom_expectations as custom
+from no_toxic.data_validation.gx_runner import StageRunner
 
 LABELS = list(config.labels)
 COLUMNS = ['id', 'comment_text', *LABELS, 'clean_text']
@@ -33,7 +34,8 @@ def dataset_expectations():
 
 
 def main():
-    custom.configure(LABELS, seed=config.seed)
+    cfg = OmegaConf.load("params.yaml")
+    custom.configure(LABELS, cfg.seed)
     runner = StageRunner('interim')
     for split in ('train', 'test', 'val'):
         path = ROOT / config.interim_dir / f'{split}.csv'

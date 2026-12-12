@@ -7,6 +7,7 @@ import time
 import dagshub
 import mlflow
 import numpy as np
+from omegaconf import OmegaConf
 import pandas as pd
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
@@ -130,6 +131,7 @@ def measure_latency(texts, mod_model: ModerationModel, warmup=5):
 if __name__ == "__main__":
     dagshub.init(repo_owner="se4ai2627-uniba", repo_name="no-toxic", mlflow=True)
     os.makedirs(config.reports_dir, exist_ok=True)
+    cfg = OmegaConf.load("params.yaml")
 
     if not os.path.exists(config.mlflow_run_id_file):
         sys.stderr.write(f"{config.mlflow_run_id_file} not found: run train.py first\n")
@@ -165,7 +167,7 @@ if __name__ == "__main__":
 
         sample_texts = (
             test_proc["comment_text"]
-            .sample(min(300, len(test_proc)), random_state=config.seed)
+            .sample(min(300, len(test_proc)), random_state=cfg.seed)
             .tolist()
         )
         latency = measure_latency(sample_texts, mod_model)
