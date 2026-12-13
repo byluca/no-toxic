@@ -1,0 +1,12 @@
+name: calibrated_svc
+run_name: cv:${params.estimator.cv}_C:${params.estimator.estimator.C}
+params:
+  _target_: sklearn.multiclass.OneVsRestClassifier
+  n_jobs: -1
+  estimator:
+    _target_: sklearn.calibration.CalibratedClassifierCV
+    method: sigmoid
+    cv: 3
+    estimator:
+      _target_: sklearn.svm.LinearSVC
+      C: 1.0

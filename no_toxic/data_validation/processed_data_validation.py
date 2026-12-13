@@ -8,9 +8,8 @@ from scipy import sparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from gx_runner import StageRunner
-
 from no_toxic import config
+from no_toxic.data_validation.gx_runner import StageRunner
 
 PROJECT_ROOT = ROOT
 e = gx.expectations

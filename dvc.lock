@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   preprocess:
-    cmd: uv run no_toxic/dataset_cleaning.py
+    cmd: uv run python -m no_toxic.dataset_cleaning
     deps:
     - path: data/raw/test.csv
       hash: md5
@@ -15,6 +15,14 @@ stages:
       hash: md5
       md5: 791e42335500c447273a7dc85f58239e
       size: 68802655
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f3cd85eb5a0e3758225b04ed17859dc2
+      size: 772
+    - path: no_toxic/dataset_cleaning.py
+      hash: md5
+      md5: 16c94eb5421146edcd00baa1959708fb
+      size: 2939
     - path: reports/gx_raw.json
       hash: md5
       md5: fcdf07ff04942bf23afc2fe2ab8eb6f2
@@ -33,7 +41,7 @@ stages:
       md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
       size: 19380001
   featurize:
-    cmd: uv run no_toxic/featurization.py
+    cmd: uv run python -m no_toxic.featurization
     deps:
     - path: data/interim/test.csv
       hash: md5
@@ -47,6 +55,14 @@ stages:
       hash: md5
       md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
       size: 19380001
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f3cd85eb5a0e3758225b04ed17859dc2
+      size: 772
+    - path: no_toxic/featurization.py
+      hash: md5
+      md5: 158f8a9bc16c87f771987cf23cfdbc1d
+      size: 2363
     - path: reports/gx_interim.json
       hash: md5
       md5: d0e58ae32116c31b559f12b10e3876ca
@@ -78,15 +94,11 @@ stages:
       size: 1149056
     - path: models/featurizer.pkl
       hash: md5
-      md5: 54cfb021ed383e2fbf0d4b975c7eadc8
+      md5: a6f6e312332b92079cb107d6a736666c
       size: 13159755
   train:
-    cmd: uv run no_toxic/modeling/train.py
+    cmd: uv run python -m no_toxic.modeling.train
     deps:
-    - path: data/processed/X_test.npz
-      hash: md5
-      md5: b99999666dadc81e901a53e0ec1ecc97
-      size: 354343602
     - path: data/processed/X_train.npz
       hash: md5
       md5: bc416173a1462d64dd3868790e1f02bb
@@ -95,10 +107,6 @@ stages:
       hash: md5
       md5: 74f50749955907d91923ae3ab1a6d1ff
       size: 142553521
-    - path: data/processed/y_test.npy
-      hash: md5
-      md5: 1dc67734b8ecf6da6fa8ac28fc2c6f36
-      size: 3071072
     - path: data/processed/y_train.npy
       hash: md5
       md5: cd5cc00ad324948baa58d265a6571ab1
@@ -107,22 +115,55 @@ stages:
       hash: md5
       md5: 7aa5c9b9174f82dceec848f9c98f2e93
       size: 1149056
+    - path: models/featurizer.pkl
+      hash: md5
+      md5: a6f6e312332b92079cb107d6a736666c
+      size: 13159755
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f0c10cedc842538ae909be73005ca1b5
+      size: 761
+    - path: no_toxic/modeling/moderation_model.py
+      hash: md5
+      md5: 924f761e9a0d3ac661b5ad5e85c934a1
+      size: 2349
+    - path: no_toxic/modeling/train.py
+      hash: md5
+      md5: bed925f1603d3c11760ca2efc21db0d8
+      size: 4215
     - path: reports/gx_processed.json
       hash: md5
       md5: 1025be729b8a031487d0d91b6032ecbd
       size: 562
+    params:
+      params.yaml:
+        model:
+          name: logreg
+          run_name: C:1.0_max_iter:1000_class_weight:balanced
+          params:
+            _target_: sklearn.multiclass.OneVsRestClassifier
+            n_jobs: -1
+            estimator:
+              _target_: sklearn.linear_model.LogisticRegression
+              C: 1.0
+              max_iter: 1000
+              class_weight: balanced
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 90fe129d325672c524d2794ed0142d9e
-      size: 16735057
+      md5: f195912ff6dbe92ab3ecc5bd7c7ab600
+      size: 16735036
     - path: models/thresholds.json
       hash: md5
-      md5: 2b09c72ea3a90244343b332f65fdc203
-      size: 218
+      md5: 398c96fb77ccf6c493005f448b15f659
+      size: 217
   test:
-    cmd: uv run no_toxic/modeling/evaluate.py
+    cmd: uv run python -m no_toxic.modeling.evaluate
     deps:
+    - path: data/interim/test.csv
+      hash: md5
+      md5: 193b8979b39c46daee77b448f9a47a82
+      size: 49711677
     - path: data/processed/X_test.npz
       hash: md5
       md5: b99999666dadc81e901a53e0ec1ecc97
@@ -133,27 +174,39 @@ stages:
       size: 3071072
     - path: models/featurizer.pkl
       hash: md5
-      md5: 54cfb021ed383e2fbf0d4b975c7eadc8
+      md5: a6f6e312332b92079cb107d6a736666c
       size: 13159755
     - path: models/model.pkl
       hash: md5
-      md5: 90fe129d325672c524d2794ed0142d9e
-      size: 16735057
+      md5: f195912ff6dbe92ab3ecc5bd7c7ab600
+      size: 16735036
     - path: models/thresholds.json
       hash: md5
-      md5: 2b09c72ea3a90244343b332f65fdc203
-      size: 218
+      md5: 398c96fb77ccf6c493005f448b15f659
+      size: 217
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f0c10cedc842538ae909be73005ca1b5
+      size: 761
+    - path: no_toxic/modeling/evaluate.py
+      hash: md5
+      md5: 7a9582cd7f00bf2b9886b7a98749c5a2
+      size: 6479
+    - path: no_toxic/modeling/moderation_model.py
+      hash: md5
+      md5: 924f761e9a0d3ac661b5ad5e85c934a1
+      size: 2349
     outs:
     - path: reports/fairness_slices.csv
       hash: md5
-      md5: a7dc48ccd551fd758a4a339f55a6eeda
-      size: 587
+      md5: ffd01d91f6dc860cce944dee63d08ee3
+      size: 584
     - path: reports/per_category_metrics.csv
       hash: md5
-      md5: 643995577d0abebe90b4dd92e565d946
+      md5: 05846ab2c692de5dd7ae75e18bf36fa4
       size: 521
   validate_raw:
-    cmd: uv run no_toxic/data_validation/raw_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.raw_data_validation
     deps:
     - path: data/raw/test.csv
       hash: md5
@@ -167,26 +220,30 @@ stages:
       hash: md5
       md5: 791e42335500c447273a7dc85f58239e
       size: 68802655
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f3cd85eb5a0e3758225b04ed17859dc2
+      size: 772
     - path: no_toxic/data_validation/custom_expectations.py
       hash: md5
       md5: 9fd5eb6e2881361172c4a56e7ae706c9
       size: 16348
     - path: no_toxic/data_validation/expectation_builders.py
       hash: md5
-      md5: 7026b7312dab8458449810543f27e38e
-      size: 3277
+      md5: 2ef27977a12b48138c57b7fc3279e65c
+      size: 3302
     - path: no_toxic/data_validation/gx_runner.py
       hash: md5
       md5: 214543cfa368880ab51298f9648951fd
       size: 5120
     - path: no_toxic/data_validation/raw_data_validation.py
       hash: md5
-      md5: a174043568b6a103b352b5cbcf7dc977
-      size: 1326
+      md5: 7ed40bc414af9b08c16ac7e2ac3662a5
+      size: 1406
     outs:
     - path: reports/gx_docs/raw
       hash: md5
-      md5: 8e0789a3ad95c8c426865986d9f1efd0.dir
+      md5: b209dbda063fe3b06964f6bfbead10f5.dir
       size: 4302991
       nfiles: 27
     - path: reports/gx_raw.json
@@ -194,7 +251,7 @@ stages:
       md5: fcdf07ff04942bf23afc2fe2ab8eb6f2
       size: 849
   validate_interim:
-    cmd: uv run no_toxic/data_validation/interim_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.interim_data_validation
     deps:
     - path: data/interim/test.csv
       hash: md5
@@ -208,6 +265,10 @@ stages:
       hash: md5
       md5: 3e0e6e47a2329c1cec6ff22619fbf4fc
       size: 19380001
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f3cd85eb5a0e3758225b04ed17859dc2
+      size: 772
     - path: no_toxic/data_validation/custom_expectations.py
       hash: md5
       md5: 9fd5eb6e2881361172c4a56e7ae706c9
@@ -218,12 +279,12 @@ stages:
       size: 5120
     - path: no_toxic/data_validation/interim_data_validation.py
       hash: md5
-      md5: d173e5fa160513d14838b9330100b0c3
-      size: 2061
+      md5: 5caddda4f5c7ffd904b2ac64270d6697
+      size: 2111
     outs:
     - path: reports/gx_docs/interim
       hash: md5
-      md5: d8a6ebbd22ae09ba7c428955589734a7.dir
+      md5: 3b8bd2ce81bc1f4ee505dd100dbca54a.dir
       size: 4292152
       nfiles: 27
     - path: reports/gx_interim.json
@@ -231,7 +292,7 @@ stages:
       md5: d0e58ae32116c31b559f12b10e3876ca
       size: 874
   validate_processed:
-    cmd: uv run no_toxic/data_validation/processed_data_validation.py
+    cmd: uv run python -m no_toxic.data_validation.processed_data_validation
     deps:
     - path: data/processed/X_test.npz
       hash: md5
@@ -245,18 +306,22 @@ stages:
       hash: md5
       md5: 74f50749955907d91923ae3ab1a6d1ff
       size: 142553521
+    - path: no_toxic/config.py
+      hash: md5
+      md5: f3cd85eb5a0e3758225b04ed17859dc2
+      size: 772
     - path: no_toxic/data_validation/gx_runner.py
       hash: md5
       md5: 214543cfa368880ab51298f9648951fd
       size: 5120
     - path: no_toxic/data_validation/processed_data_validation.py
       hash: md5
-      md5: 4b86f67ca87ad113c01696ee52a7bb4e
-      size: 1615
+      md5: 41074f972f95c1d54100b70fa6bd6c45
+      size: 1640
     outs:
     - path: reports/gx_docs/processed
       hash: md5
-      md5: 7bd25d5616e5871ca276e254bb9f0bc6.dir
+      md5: 63d74fb075ba102efb93a67fdd36de84.dir
       size: 4227966
       nfiles: 27
     - path: reports/gx_processed.json

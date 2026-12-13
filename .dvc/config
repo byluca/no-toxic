@@ -1,4 +1,6 @@
 [core]
     remote = origin
+[hydra]
+    enabled = True
 ['remote "origin"']
     url = https://dagshub.com/se4ai2627-uniba/no-toxic.dvc

@@ -5,29 +5,24 @@ import sys
 import time
 
 import dagshub
+from hydra.utils import instantiate
 import mlflow
 import numpy as np
-from sklearn.linear_model import LogisticRegression
+from omegaconf import DictConfig, OmegaConf
 from sklearn.metrics import precision_recall_curve
-from sklearn.multiclass import OneVsRestClassifier
 
 from no_toxic import config
 from no_toxic.featurization import load_features
 from no_toxic.modeling.evaluate import apply_thresholds
 
-dagshub.init(repo_owner='se4ai2627-uniba', repo_name='no-toxic', mlflow=True)
 
-def build_model(model_params):
-    """One-vs-rest logistic regression: one independent binary classifier per category."""
-    return OneVsRestClassifier(
-        LogisticRegression(**model_params),
-        n_jobs=-1,
-    )
+def build_model(cfg: DictConfig):
+    return instantiate(cfg.model.params)
 
 
-def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
+def select_thresholds(y_true, y_prob, labels, target_recall=0.90):
     thresholds = {}
-    for j, label in enumerate(config.labels):
+    for j, label in enumerate(labels):
         prec, rec, thr = precision_recall_curve(y_true[:, j], y_prob[:, j])
         # precision and recall have one more element than thr, so drop the last one
         prec, rec = prec[:-1], rec[:-1]
@@ -43,63 +38,81 @@ def select_thresholds(y_true, y_prob, target_recall=config.target_recall):
     return thresholds
 
 
-if __name__ == '__main__':
-    MODEL_PARAMS = {
-        'C': config.C,
-        'class_weight': config.class_weight,
-        'solver': config.solver,
-        'max_iter': config.max_iter,
-    }
-    os.makedirs(config.models_dir, exist_ok=True)
+def main(cfg: DictConfig) -> None:
+    dagshub.init(
+        repo_owner=cfg.mlflow.repo_owner,
+        repo_name=cfg.mlflow.repo_name,
+        mlflow=True,
+    )
 
-    experiment = mlflow.set_experiment(config.mlflow_experiment_name)
-    with open(config.mlflow_experiment_id_file, 'w') as fd:
+    labels = list(config.labels)
+    os.makedirs(cfg.paths.models_dir, exist_ok=True)
+
+    experiment = mlflow.set_experiment(cfg.mlflow.experiment_name)
+    with open(cfg.mlflow.experiment_id_file, "w", encoding="utf-8") as fd:
         fd.write(experiment.experiment_id)
 
-    X_train, y_train = load_features('train')
-    X_val, y_val = load_features('val')
-    sys.stderr.write(f'X train matrix size {X_train.shape}\n')
-    sys.stderr.write(f'Y train matrix size {y_train.shape}\n')
+    X_train, y_train = load_features("train")
+    X_val, y_val = load_features("val")
+    sys.stderr.write(f"X train matrix size {X_train.shape}\n")
+    sys.stderr.write(f"Y train matrix size {y_train.shape}\n")
 
-    run = mlflow.start_run(run_name=config.run_name)
-    with open(config.mlflow_run_id_file, 'w') as fd:
-        fd.write(run.info.run_id)
+    with mlflow.start_run(run_name=cfg.mlflow.run_name) as run:
+        with open(cfg.mlflow.run_id_file, "w", encoding="utf-8") as fd:
+            fd.write(run.info.run_id)
 
-    mlflow.log_params({
-        'algorithm_type': 'OneVsRest(LogisticRegression)',
-        **MODEL_PARAMS,
-        'target_recall': config.target_recall,
-        'seed': config.seed,
-    })
+        mlflow.log_params({
+            "model_type": cfg.model.name,
+            **cfg.model.params.estimator,
+            "target_recall": cfg.target_recall,
+            "seed": cfg.seed,
+        })
 
-    # --- Training
-    model = build_model(MODEL_PARAMS)
-    t0 = time.time()
-    model.fit(X_train, y_train)
-    train_time = time.time() - t0
-    sys.stderr.write(f'Training completed in {train_time:.1f}s\n')
+        model = build_model(cfg)
+        t0 = time.time()
+        model.fit(X_train, y_train)
+        train_time = time.time() - t0
+        sys.stderr.write(f"Training completed in {train_time:.1f}s\n")
 
-    with open(config.model, 'wb') as fd:
-        pickle.dump(model, fd, pickle.HIGHEST_PROTOCOL)
+        with open(cfg.paths.model_file, "wb") as fd:
+            pickle.dump(model, fd, pickle.HIGHEST_PROTOCOL)
 
-    mlflow.sklearn.log_model(model, name=config.model_name)
+        # Tune and save thresholds BEFORE logging the pyfunc wrapper
+        p_val = model.predict_proba(X_val)
+        thresholds = select_thresholds(
+            y_val, p_val, labels=labels, target_recall=cfg.target_recall
+        )
+        with open(cfg.paths.thresholds_file, "w", encoding="utf-8") as fd:
+            json.dump(thresholds, fd, indent=2)
 
-    # --- Threshold selection on the validation set
-    p_val = model.predict_proba(X_val)
-    thresholds = select_thresholds(y_val, p_val)
-    with open(config.thresholds, 'w') as fd:
-        json.dump(thresholds, fd, indent=2)
+        mlflow.pyfunc.log_model(
+            name=f"tfidf-{cfg.model.name}",
+            python_model="no_toxic/modeling/moderation_model.py",
+            artifacts={
+                "featurizer": str(config.featurizer),
+                "model": cfg.paths.model_file,
+                "thresholds": cfg.paths.thresholds_file,
+            },
+            model_config={"labels": labels, "target_recall": cfg.target_recall},
+        )
 
-    pred = apply_thresholds(p_val, thresholds)
-    hold_rate = pred.any(axis=1).mean()
-    recall_any = pred.any(axis=1)[y_val.any(axis=1)].mean()
-    sys.stderr.write(f'Thresholds chosen on validation:\n{json.dumps(thresholds, indent=2)}\n')
-    sys.stderr.write(f"Validation -> held comments: {hold_rate:.1%} | 'at least one category' recall: {recall_any:.1%}\n")
+        pred = apply_thresholds(p_val, thresholds, labels=labels)
+        hold_rate = pred.any(axis=1).mean()
+        recall_any = pred.any(axis=1)[y_val.any(axis=1)].mean()
+        sys.stderr.write(
+            f"Thresholds chosen on validation:\n{json.dumps(thresholds, indent=2)}\n"
+        )
+        sys.stderr.write(
+            f"Validation -> held comments: {hold_rate:.1%} | 'at least one category' recall: {recall_any:.1%}\n"
+        )
 
-    mlflow.log_metrics({
-        'train_time_s': train_time,
-        'val_hold_rate': float(hold_rate),
-        'val_recall_any': float(recall_any),
-    })
+        mlflow.log_metrics({
+            "train_time_s": train_time,
+            "val_hold_rate": float(hold_rate),
+            "val_recall_any": float(recall_any),
+        })
 
-    mlflow.end_run()
+
+if __name__ == "__main__":
+    loaded_cfg = OmegaConf.load("params.yaml")
+    main(loaded_cfg)

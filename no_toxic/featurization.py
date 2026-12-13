@@ -1,8 +1,6 @@
 import os
 import pickle
-import re
 import sys
-import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -11,24 +9,6 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import FeatureUnion
 
 from no_toxic import config
-
-# Compiled once for speed. NOT_ALLOWED_RE keeps letters, digits, whitespace and ! ? ' * $ @
-URL_RE = re.compile(r'(?:https?://|www\.)\S+')
-IP_RE = re.compile(r'\b\d{1,3}(?:\.\d{1,3}){3}\b')
-HTML_RE = re.compile(r'<[^>]+>')
-REPEAT_RE = re.compile(r'(.)\1{2,}')
-NOT_ALLOWED_RE = re.compile(r"[^a-z0-9\s!?'*$@]")
-SPACE_RE = re.compile(r'\s+')
-
-
-def clean_text(text):
-    text = unicodedata.normalize('NFKC', str(text)).lower()
-    text = URL_RE.sub(' url ', text)
-    text = IP_RE.sub(' ipaddr ', text)
-    text = HTML_RE.sub(' ', text)
-    text = REPEAT_RE.sub(r'\1\1', text)
-    text = NOT_ALLOWED_RE.sub(' ', text)
-    return SPACE_RE.sub(' ', text).strip()
 
 
 def load_interim(name):

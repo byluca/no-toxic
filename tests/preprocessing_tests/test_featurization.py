@@ -3,8 +3,8 @@ from scipy import sparse
 from sklearn.pipeline import FeatureUnion
 
 from no_toxic import config
-from no_toxic.featurization import build_featurizer, clean_text, load_interim
-
+from no_toxic.featurization import build_featurizer, load_interim
+from no_toxic.modeling.moderation_model import clean_text
 
 @pytest.mark.parametrize(
     "raw_text, expected",
