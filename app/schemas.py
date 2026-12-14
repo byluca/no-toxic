@@ -1,7 +1,8 @@
 """Definitions for the objects used by our moderation endpoints."""
 
 from typing import Annotated
-from pydantic import BaseModel, ConfigDict, StringConstraints, Field
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 TextStr = Annotated[
     str, 

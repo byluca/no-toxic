@@ -1,10 +1,11 @@
 import asyncio
 from unittest.mock import MagicMock
 
-from app import mcp_server
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
 import pytest
+
+from app import mcp_server
 
 
 @pytest.fixture
