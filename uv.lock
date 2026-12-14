@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.10.*"
 
 [[package]]
@@ -2183,56 +2183,56 @@ version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "dagshub" },
-    { name = "dvc", extra = ["s3"] },
-    { name = "fastapi", extra = ["standard"] },
-    { name = "gradio" },
-    { name = "hydra-core" },
-    { name = "mcp", extra = ["cli"] },
-    { name = "mkdocs" },
-    { name = "mkdocs-material" },
     { name = "mlflow" },
     { name = "numpy" },
     { name = "pandas" },
-    { name = "pip" },
-    { name = "pytest" },
     { name = "python-dotenv" },
-    { name = "ruff" },
     { name = "scikit-learn" },
 ]
 
 [package.dev-dependencies]
+api = [
+    { name = "fastapi", extra = ["standard"] },
+    { name = "gradio" },
+]
 dev = [
+    { name = "dvc", extra = ["s3"] },
     { name = "great-expectations" },
+    { name = "hydra-core" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
     { name = "pytest" },
     { name = "ruff" },
+]
+mcp = [
+    { name = "mcp", extra = ["cli"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dagshub", specifier = ">=0.7.3" },
-    { name = "dvc", extras = ["s3"], specifier = ">=3.67.1" },
-    { name = "fastapi", extras = ["standard"], specifier = ">=0.162.5" },
-    { name = "gradio", specifier = ">=6.32.0" },
-    { name = "hydra-core", specifier = ">=1.3.8" },
-    { name = "mcp", extras = ["cli"], specifier = ">=2.3.0" },
-    { name = "mkdocs" },
-    { name = "mkdocs-material", specifier = ">=9.7.7" },
     { name = "mlflow", specifier = ">=3.17.2" },
     { name = "numpy", specifier = ">=2.2.6" },
     { name = "pandas", specifier = ">=2.3.3" },
-    { name = "pip" },
-    { name = "pytest" },
     { name = "python-dotenv" },
-    { name = "ruff" },
     { name = "scikit-learn", specifier = ">=1.7.2" },
 ]
 
 [package.metadata.requires-dev]
+api = [
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.162.5" },
+    { name = "gradio", specifier = ">=6.32.0" },
+]
 dev = [
+    { name = "dvc", extras = ["s3"], specifier = ">=3.67.1" },
     { name = "great-expectations", specifier = ">=1.25.0" },
+    { name = "hydra-core", specifier = ">=1.3.8" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material", specifier = ">=9.7.7" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.3" },
 ]
+mcp = [{ name = "mcp", extras = ["cli"], specifier = ">=2.3.0" }]
 
 [[package]]
 name = "numpy"
@@ -2469,15 +2469,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/38/1d/36279e3c77efe034e4cc2b0393ee74ffdb5a62391dacbf9b916154f5f0b8/pillow-12.3.0-cp310-cp310-win32.whl", hash = "sha256:37dc8f7bbb66efe481bb60defacef820c950c24713fb44962ed6aa2a50966de1", size = 6472396, upload-time = "2026-07-01T11:53:40.781Z" },
     { url = "https://files.pythonhosted.org/packages/48/7c/8fa0039574c476d7c6fa57dd7c32a130436877c6ec1e5ce1cc8ec44878c1/pillow-12.3.0-cp310-cp310-win_amd64.whl", hash = "sha256:300557495eb45ebb8aec96c2da9c4be642fbf7cd937278b4013ba894ea8eb0eb", size = 7226887, upload-time = "2026-07-01T11:53:42.764Z" },
     { url = "https://files.pythonhosted.org/packages/fa/17/e324be141d173c1c919428066c3259f21c1b8982e564e01a4a81e96dbdcf/pillow-12.3.0-cp310-cp310-win_arm64.whl", hash = "sha256:514435a37670e3e5e08f3945b68718b6ed329bb84367777e16f9f4dfe1e61a0f", size = 2568039, upload-time = "2026-07-01T11:53:45.372Z" },
-]
-
-[[package]]
-name = "pip"
-version = "26.3"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/53/c7/f8d9e2e0e7c1ed8a22a10eeb3b5bf7860bc07d8446c7a978a882c5c8214b/pip-26.3.tar.gz", hash = "sha256:6c36ae7da8695be67e3cd9f7d87919667ced53f57ce2ede75d89b5912ed2bc4c", size = 1934348, upload-time = "2026-11-02T20:34:27.738Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl", hash = "sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13", size = 1950951, upload-time = "2026-11-02T20:34:25.728Z" },
 ]
 
 [[package]]
