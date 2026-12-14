@@ -27,7 +27,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Install project dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --group mcp --group api
 
       - name: Run core, REST API, and MCP server tests
         run: uv run pytest app/tests/ -v
