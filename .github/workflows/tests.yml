@@ -4,8 +4,9 @@ on:
   pull_request:
     branches: [main, milestone-*]
     paths:
-      - 'no_toxic/'
-      - '!no_toxic/data_validation'
+      - 'no_toxic/**'
+      - '!no_toxic/data_validation/**'
+      - 'tests/**'
 
 permissions:
   contents: read

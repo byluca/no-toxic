@@ -3,10 +3,10 @@ name: Code quality checks for the main source code of the repository
 on:
   push:
     paths:
-      - 'no_toxic/'
+      - 'no_toxic/**'
   pull_request:
     paths:
-      - 'no_toxic/'
+      - 'no_toxic/**'
 
 permissions:
   contents: read
