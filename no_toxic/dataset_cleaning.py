@@ -5,6 +5,7 @@ import sys
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from omegaconf import DictConfig, OmegaConf
 
 from no_toxic import config
 from no_toxic.modeling.moderation_model import clean_text
@@ -42,7 +43,7 @@ def split_train_val(train, val_size=0.15):
     codes = pd.Series(codes, index=train.index)
     freq = codes.map(codes.value_counts())
     strat = codes.where(freq >= 5, -1 - train['toxic'])
-    tr, va = train_test_split(train, test_size=val_size, random_state=config.seed, stratify=strat)
+    tr, va = train_test_split(train, test_size=val_size, random_state=OmegaConf.load("params.yaml").seed, stratify=strat)
     return tr.reset_index(drop=True), va.reset_index(drop=True)
 
 

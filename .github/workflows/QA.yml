@@ -1,0 +1,38 @@
+name: Code quality checks for the main source code of the repository
+
+on:
+  push:
+    paths:
+      - 'no_toxic/'
+  pull_request:
+    paths:
+      - 'no_toxic/'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Run code quality checks for no_toxic source code
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install project dependencies
+        run: uv sync --frozen
+
+      - name: Run ruff check on the ml pipeline source code
+        run: uv run ruff check no_toxic/
