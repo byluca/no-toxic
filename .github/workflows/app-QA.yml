@@ -2,7 +2,11 @@ name: Code quality checks for the app source code
 
 on:
   push:
+    paths:
+      - 'app/'
   pull_request:
+    paths:
+      - 'app/'  
 
 permissions:
   contents: read

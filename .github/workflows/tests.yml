@@ -2,7 +2,10 @@ name: Tests for the main source code of the repository
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, milestone-*]
+    paths:
+      - 'no_toxic/'
+      - '!no_toxic/data_validation'
 
 permissions:
   contents: read

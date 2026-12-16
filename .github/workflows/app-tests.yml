@@ -2,6 +2,9 @@ name: Tests for the app
 
 on:
   pull_request:
+    branches: [main, milestone-*]
+    paths:
+      - 'app/'
 
 permissions:
   contents: read
@@ -27,7 +30,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Install project dependencies
-        run: uv sync --frozen --group mcp --group api
+        run: uv sync --frozen
 
       - name: Run core, REST API, and MCP server tests
         run: uv run pytest app/tests/ -v
