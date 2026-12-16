@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from omegaconf import DictConfig, OmegaConf
+from omegaconf import OmegaConf
 
 from no_toxic import config
 from no_toxic.modeling.moderation_model import clean_text
