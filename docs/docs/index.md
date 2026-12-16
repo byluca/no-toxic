@@ -29,4 +29,5 @@ Use the navigation menu to explore our engineering progress:
 - **:material-source-branch: [Milestone 2](milestone-2.md)** — Data versioning, reproducible pipelines (DVC), and experiment tracking (MLflow).
 - **:material-test-tube: [Milestone 3](milestone-3.md)** — Code quality, automated tests, inference checks, and data validation with Great Expectations.
 - **:material-api: [Milestone 4](milestone-4.md)** — MLflow `pyfunc` packaging, FastAPI/Gradio/MCP serving, Hydra configuration, and Model/Dataset Cards.
-- **:material-rocket-launch: [Getting Started](getting-started.md)** — Step-by-step guide to set up the environment and reproduce the code.
+- **:material-docker: [Milestone 5](milestone-5.md)** — Continuous integration (GitHub Actions), automated Ruff/Pytest checks, and non-root Docker containerization.
+- **:material-rocket-launch: [Getting Started](getting-started.md)** — Step-by-step guide to set up the environment and reproduce the code[cite: 35].
