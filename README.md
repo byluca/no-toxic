@@ -1,5 +1,11 @@
 # [A8] Comment Toxicity Detection
 
+[![QA for app source code](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/app-QA.yml/badge.svg)](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/app-QA.yml)
+
+[![Tests for the app](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/app-tests.yml/badge.svg)](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/app-tests.yml)
+
+[![QA for the ml code](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/QA.yml/badge.svg)](https://github.com/se4ai2627-uniba/no-toxic/actions/workflows/QA.yml)
+
 M.Sc. Computer Science — Software Engineering for AI-enabled Systems (A.Y. 2026–2027)
 
 Team: No-Toxic
@@ -53,8 +59,7 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 
 ### Milestone 3: Code Quality, Automated Testing & ML Validation
 
-**Status:** Completed
-
+**Status:** Completed  
 **Objective:** Strengthen code quality and validate the data pipeline, model behavior, inference performance, and dataset quality.
 
 **Key deliverables:**
@@ -96,9 +101,31 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 - Configuration & Packaging code: `conf/`, `no_toxic/modeling/moderation_model.py`, and `app/core.py`.
 - Serving & Testing code: `app/api.py`, `app/mcp_server.py`, and `app/tests/`.
 
+---
+
+### Milestone 5: Continuous Integration, Quality Assurance & Containerization
+
+**Status:** Completed  
+**Objective:** Automate code quality checks and test execution via GitHub Actions and package the FastAPI moderation service into a lightweight, non-root Docker container.
+
+**Key deliverables:**
+
+- **Continuous Integration & Quality Gates (GitHub Actions):** Configured four automated workflows (`.github/workflows/`) using `uv` caching to enforce Ruff linting and run Pytest suites across both `no_toxic/` and `app/` on pushes and pull requests.
+- **Dependency Group Isolation (`pyproject.toml` & `uv.lock`):** Partitioned dependencies into isolated groups (`api`, `mcp`, and `dev`) on Python 3.10 so production containers install only the serving runtime without development or training overhead.
+- **Containerization & Non-Root Security (`Dockerfile` & `.dockerignore`):** Built a slim `python:3.10-slim` container using `uv sync --frozen --no-dev --no-install-project --group api`, filtered out training/DVC/MLflow artifacts via `.dockerignore`, and configured an unprivileged `app` user (UID `1000`) serving FastAPI on port `55000`.
+
+**Artifacts and links:**
+
+- Milestone documentation: [Milestone 5](docs/docs/milestone-5.md), including CI workflow matrix, dependency isolation, container architecture, and Docker run commands.
+- CI/CD workflows: `.github/workflows/QA.yml`, `.github/workflows/app-QA.yml`, `.github/workflows/tests.yml`, and `.github/workflows/app-tests.yml`.
+- Containerization files: `Dockerfile` and `.dockerignore`.
+
 ## Project Organization
 
 ```text
+├── .github
+│   └── workflows          <- GitHub Actions CI pipelines (QA.yml, app-QA.yml, tests.yml, app-tests.yml).
+│
 ├── app                    <- Serving interfaces (FastAPI, Gradio UI, MCP server) and serving tests.
 │   ├── tests              <- Unit and integration tests for core lifecycle, REST API, and MCP server.
 │   ├── api.py             <- FastAPI application and mounted Gradio moderation interface.
@@ -118,7 +145,7 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 │   └── raw                <- The original, immutable data dump.
 │
 ├── docs                   <- Documentation configuration and authoring guide.
-│   ├── docs               <- MkDocs source pages, governance cards (DATASET_CARD.md, MODEL_CARD.md), and images.
+│   ├── docs               <- MkDocs source pages (milestone-1..5.md), governance cards, and images.
 │   ├── README.md          <- Instructions for building and previewing the documentation.
 │   └── mkdocs.yml         <- MkDocs configuration and chronological navigation.
 │
@@ -146,9 +173,11 @@ By adopting a human-in-the-loop architecture, the system aims to support complia
 │   ├── model                   <- Behavioutal ml model tests
 │   └── preprocessing_tests     <- Tests on the preprocessing functions
 │
+├── .dockerignore      <- Exclusions for minimal Docker build context.
+├── Dockerfile         <- Non-root production container definition for FastAPI serving.
 ├── LICENSE            <- Open-source license if one is chosen
 ├── README.md          <- The top-level README for developers using this project.
 ├── dvc.yaml           <- Reproducible data and modeling pipeline.
 ├── dvc.lock           <- Locked DVC pipeline dependencies and outputs.
-├── pyproject.toml     <- Project configuration file with package metadata and tools.
+├── pyproject.toml     <- Project configuration file with package metadata, dependency groups, and Ruff rules.
 └── uv.lock            <- Locked Python dependency versions.
