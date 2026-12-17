@@ -1,0 +1,38 @@
+name: Code quality checks for the app source code
+
+on:
+  push:
+    paths:
+      - 'app/**'
+  pull_request:
+    paths:
+      - 'app/**'  
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Run code quality checks on core, REST API, and MCP server
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install project dependencies
+        run: uv sync --frozen
+
+      - name: Run ruff check on core, REST API, and MCP server
+        run: uv run ruff check app/

@@ -86,7 +86,7 @@ def main(cfg: DictConfig) -> None:
             json.dump(thresholds, fd, indent=2)
 
         mlflow.pyfunc.log_model(
-            name=f"tfidf-{cfg.model.name}",
+            name=f"no-toxic-pre-moderator",
             python_model="no_toxic/modeling/moderation_model.py",
             artifacts={
                 "featurizer": str(config.featurizer),

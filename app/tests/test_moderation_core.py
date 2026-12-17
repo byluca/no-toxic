@@ -1,6 +1,7 @@
 """Unit tests for `app.core`."""
 
 from types import SimpleNamespace
+from typing import ClassVar
 from unittest.mock import MagicMock
 
 import pytest
@@ -18,8 +19,15 @@ from app.core import (
 class _DummyImpl:
     """Stand-in per `unwrap_python_model()` (espone `describe()`)."""
 
-    labels = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"]
-    thresholds = {label: 0.5 for label in labels}
+    labels: ClassVar[list[str]] = [
+        "toxic",
+        "severe_toxic",
+        "obscene",
+        "threat",
+        "insult",
+        "identity_hate",
+    ]
+    thresholds: ClassVar[dict[str, float]] = {label: 0.5 for label in labels}
     target_recall = 0.90
 
     def describe(self):
